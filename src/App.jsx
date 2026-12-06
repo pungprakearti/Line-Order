@@ -18,7 +18,10 @@ function App() {
   const [gameName, setGameName] = useState('');
   const [games, setGames] = useState(() => loadGames());
   const [selectedGame, setSelectedGame] = useState(null);
-  const [intensity, setIntensity] = useState(0.3);
+  const [intensity, setIntensity] = useState(() => {
+    const saved = localStorage.getItem('lineorder_intensity');
+    return saved !== null ? parseFloat(saved) : 0.3;
+  });
   const [satPlayers, setSatPlayers] = useState(new Set());
   const [shiftCredit, setShiftCredit] = useState({});
   const [newPlayerName, setNewPlayerName] = useState('');
@@ -342,7 +345,11 @@ function App() {
               max="1"
               step="0.05"
               value={intensity}
-              onChange={e => setIntensity(parseFloat(e.target.value))}
+              onChange={e => {
+                const val = parseFloat(e.target.value);
+                setIntensity(val);
+                localStorage.setItem('lineorder_intensity', val.toString());
+              }}
               style={{ width: '100%' }}
             />
           </p>
@@ -442,6 +449,20 @@ function App() {
         </details>
 
         <details className="section accordion">
+          <summary><h2>Adjust Weights</h2></summary>
+          <div className="accordion-body">
+            {players.map(p => (
+              <div key={p.id} className="player-row">
+                <span style={{ flex: 1 }}>{p.name || `Player ${players.indexOf(p) + 1}`}</span>
+                <button className="weight-btn" onClick={() => updatePlayer(p.id, 'weight', Math.max(1, p.weight - 1))} disabled={p.weight <= 1}>-</button>
+                <span className="weight-display">{p.weight}</span>
+                <button className="weight-btn" onClick={() => updatePlayer(p.id, 'weight', Math.min(10, p.weight + 1))} disabled={p.weight >= 10}>+</button>
+              </div>
+            ))}
+          </div>
+        </details>
+
+        <details className="section accordion">
           <summary><h2>Weight Intensity</h2></summary>
           <div className="accordion-body">
             <p>
@@ -451,7 +472,11 @@ function App() {
                 max="1"
                 step="0.05"
                 value={intensity}
-                onChange={e => setIntensity(parseFloat(e.target.value))}
+                onChange={e => {
+                  const val = parseFloat(e.target.value);
+                  setIntensity(val);
+                  localStorage.setItem('lineorder_intensity', val.toString());
+                }}
                 style={{ width: '100%' }}
               />
             </p>
@@ -463,20 +488,6 @@ function App() {
                'Full weight ratios'}
               {' '}({Math.round(intensity * 100)}%)
             </p>
-          </div>
-        </details>
-
-        <details className="section accordion">
-          <summary><h2>Adjust Weights</h2></summary>
-          <div className="accordion-body">
-            {players.map(p => (
-              <div key={p.id} className="player-row">
-                <span style={{ flex: 1 }}>{p.name || `Player ${players.indexOf(p) + 1}`}</span>
-                <button className="weight-btn" onClick={() => updatePlayer(p.id, 'weight', Math.max(1, p.weight - 1))} disabled={p.weight <= 1}>-</button>
-                <span className="weight-display">{p.weight}</span>
-                <button className="weight-btn" onClick={() => updatePlayer(p.id, 'weight', Math.min(10, p.weight + 1))} disabled={p.weight >= 10}>+</button>
-              </div>
-            ))}
           </div>
         </details>
 
