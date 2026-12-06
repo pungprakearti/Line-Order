@@ -98,12 +98,25 @@ h2 { font-size: 1.2rem; margin-bottom: 6px; }
   margin-bottom: 6px;
 }
 
-.move-btn {
-  padding: 6px 10px;
-  font-size: 14px;
-  line-height: 1;
-  min-width: 36px;
-  min-height: 36px;
+.drag-handle {
+  cursor: grab;
+  font-size: 20px;
+  padding: 4px 2px;
+  user-select: none;
+  touch-action: none;
+  color: #888;
+}
+
+.player-row.dragging {
+  opacity: 0.4;
+}
+
+.player-row.drag-over {
+  border-top: 3px solid #333;
+}
+
+.player-row[data-draggable] {
+  padding: 4px 0;
 }
 
 .weight-btn {

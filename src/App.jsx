@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { loadRoster, saveRoster, loadGames, saveGame, generateGameName } from './storage';
 import { getNextShift } from './rotation';
 
@@ -22,6 +22,8 @@ function App() {
   const [satPlayers, setSatPlayers] = useState(new Set());
   const [shiftCredit, setShiftCredit] = useState({});
   const [newPlayerName, setNewPlayerName] = useState('');
+  const [dragIndex, setDragIndex] = useState(null);
+  const [dragOverIndex, setDragOverIndex] = useState(null);
 
   useEffect(() => { saveRoster(players); }, [players]);
 
@@ -55,12 +57,65 @@ function App() {
     setPlayers([...players, { id: makeId(players), name: '', weight: 1 }]);
   }
 
-  function movePlayer(index, direction) {
-    const target = index + direction;
-    if (target < 0 || target >= players.length) return;
+  function handleDragStart(index) {
+    setDragIndex(index);
+  }
+
+  function handleDragOver(e, index) {
+    e.preventDefault();
+    setDragOverIndex(index);
+  }
+
+  function handleDrop(index) {
+    if (dragIndex === null || dragIndex === index) {
+      setDragIndex(null);
+      setDragOverIndex(null);
+      return;
+    }
     const updated = [...players];
-    [updated[index], updated[target]] = [updated[target], updated[index]];
+    const [moved] = updated.splice(dragIndex, 1);
+    updated.splice(index, 0, moved);
     setPlayers(updated);
+    setDragIndex(null);
+    setDragOverIndex(null);
+  }
+
+  function handleDragEnd() {
+    setDragIndex(null);
+    setDragOverIndex(null);
+  }
+
+  // Touch drag support
+  const touchState = React.useRef({ startY: 0, index: null, el: null });
+
+  function handleTouchStart(e, index) {
+    const touch = e.touches[0];
+    touchState.current = { startY: touch.clientY, index, el: e.currentTarget };
+    setDragIndex(index);
+  }
+
+  function handleTouchMove(e, index) {
+    e.preventDefault();
+    const touch = e.touches[0];
+    const elements = document.querySelectorAll('.player-row[data-draggable]');
+    for (let i = 0; i < elements.length; i++) {
+      const rect = elements[i].getBoundingClientRect();
+      if (touch.clientY >= rect.top && touch.clientY <= rect.bottom) {
+        setDragOverIndex(i);
+        break;
+      }
+    }
+  }
+
+  function handleTouchEnd() {
+    if (dragIndex !== null && dragOverIndex !== null && dragIndex !== dragOverIndex) {
+      const updated = [...players];
+      const [moved] = updated.splice(dragIndex, 1);
+      updated.splice(dragOverIndex, 0, moved);
+      setPlayers(updated);
+    }
+    setDragIndex(null);
+    setDragOverIndex(null);
   }
 
   function removePlayer(id) {
@@ -228,9 +283,20 @@ function App() {
         <div className="section">
           <h2>Roster</h2>
           {players.map((p, idx) => (
-            <div key={p.id} className="player-row">
-              <button className="move-btn" onClick={() => movePlayer(idx, -1)} disabled={idx === 0}>&#9650;</button>
-              <button className="move-btn" onClick={() => movePlayer(idx, 1)} disabled={idx === players.length - 1}>&#9660;</button>
+            <div
+              key={p.id}
+              className={`player-row${dragOverIndex === idx ? ' drag-over' : ''}${dragIndex === idx ? ' dragging' : ''}`}
+              data-draggable
+              draggable
+              onDragStart={() => handleDragStart(idx)}
+              onDragOver={e => handleDragOver(e, idx)}
+              onDrop={() => handleDrop(idx)}
+              onDragEnd={handleDragEnd}
+              onTouchStart={e => handleTouchStart(e, idx)}
+              onTouchMove={e => handleTouchMove(e, idx)}
+              onTouchEnd={handleTouchEnd}
+            >
+              <span className="drag-handle">&#9776;</span>
               <input
                 type="text"
                 placeholder="Name"
