@@ -277,10 +277,6 @@ function App() {
           On Ice
         </button>
 
-        <button className="end-game-btn" onClick={endGame}>
-          End Game
-        </button>
-
         <div className="section" style={{ marginTop: 12 }}>
           <h2>Running Totals</h2>
           <table>
@@ -345,6 +341,12 @@ function App() {
               />
             </div>
           ))}
+        </div>
+
+        <div className="section">
+          <button className="end-game-btn" onClick={endGame}>
+            End Game
+          </button>
         </div>
 
         <div className="section">
