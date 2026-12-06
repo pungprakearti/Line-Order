@@ -601,6 +601,17 @@ function App() {
 
   if (view === VIEWS.GAME_DETAIL) {
     const g = selectedGame;
+    const gameIndex = games.findIndex(game => game.name === g.name && game.date === g.date);
+
+    function updateGameOpponent(value) {
+      const updatedGame = { ...g, opponent: value };
+      const updated = [...games];
+      if (gameIndex !== -1) updated[gameIndex] = updatedGame;
+      setGames(updated);
+      setSelectedGame(updatedGame);
+      saveAllGames(updated);
+    }
+
     return (
       <div>
         <button className="nav-btn" onClick={() => setView(VIEWS.ROSTER)}>Back</button>
@@ -611,12 +622,7 @@ function App() {
             type="text"
             placeholder="Opponent"
             value={g.opponent || ''}
-            onChange={e => {
-              const updated = games.map(game => game === g ? { ...game, opponent: e.target.value } : game);
-              setGames(updated);
-              setSelectedGame({ ...g, opponent: e.target.value });
-              saveAllGames(updated);
-            }}
+            onChange={e => updateGameOpponent(e.target.value)}
           />
         </div>
         <p>Total shifts: {g.totalShifts}</p>
