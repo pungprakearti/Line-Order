@@ -4,8 +4,10 @@ import { generateRotation } from './rotation';
 
 const VIEWS = { ROSTER: 'roster', GAME: 'game', HISTORY: 'history', GAME_DETAIL: 'game_detail' };
 
-let nextId = Date.now();
-function makeId() { return nextId++; }
+function makeId(players) {
+  if (players.length === 0) return 1;
+  return Math.max(...players.map(p => p.id)) + 1;
+}
 
 function App() {
   const [view, setView] = useState(VIEWS.ROSTER);
@@ -21,7 +23,7 @@ function App() {
   useEffect(() => { saveRoster(players); }, [players]);
 
   function addPlayer() {
-    setPlayers([...players, { id: makeId(), name: '', weight: 1 }]);
+    setPlayers([...players, { id: makeId(players), name: '', weight: 1 }]);
   }
 
   function removePlayer(id) {
@@ -115,7 +117,8 @@ function App() {
 
   function playerName(id) {
     const p = players.find(p => p.id === id);
-    return p ? p.name || `Player ${p.id}` : `Unknown`;
+    if (!p) return 'Unknown';
+    return p.name || `Player ${players.indexOf(p) + 1}`;
   }
 
   if (view === VIEWS.ROSTER) {
@@ -153,13 +156,13 @@ function App() {
             <div key={i} className="lock-row">
               <select value={lp[0]} onChange={e => updateLockedPair(i, 0, e.target.value)}>
                 {players.map(p => (
-                  <option key={p.id} value={p.id}>{p.name || `Player ${p.id}`}</option>
+                  <option key={p.id} value={p.id}>{p.name || `Player ${players.indexOf(p) + 1}`}</option>
                 ))}
               </select>
               <span>+</span>
               <select value={lp[1]} onChange={e => updateLockedPair(i, 1, e.target.value)}>
                 {players.map(p => (
-                  <option key={p.id} value={p.id}>{p.name || `Player ${p.id}`}</option>
+                  <option key={p.id} value={p.id}>{p.name || `Player ${players.indexOf(p) + 1}`}</option>
                 ))}
               </select>
               <button onClick={() => removeLockedPair(i)}>X</button>
@@ -225,7 +228,7 @@ function App() {
             <tbody>
               {players.map(p => (
                 <tr key={p.id}>
-                  <td>{p.name || `Player ${p.id}`}</td>
+                  <td>{p.name || `Player ${players.indexOf(p) + 1}`}</td>
                   <td>{counts[p.id] || 0}</td>
                   <td>{totalPlayed > 0 ? ((counts[p.id] || 0) / totalPlayed * 100).toFixed(1) : '0.0'}%</td>
                 </tr>
@@ -238,7 +241,7 @@ function App() {
           <h2>Adjust & Regenerate</h2>
           {players.map(p => (
             <div key={p.id} className="player-row">
-              <span>{p.name || `Player ${p.id}`}</span>
+              <span>{p.name || `Player ${players.indexOf(p) + 1}`}</span>
               <label>Wt:</label>
               <input
                 type="number"
