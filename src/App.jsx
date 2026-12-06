@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { loadRoster, saveRoster, loadGames, saveGame, generateGameName } from './storage';
-import { generateRotation } from './rotation';
+import { getNextShift } from './rotation';
 
-const VIEWS = { ROSTER: 'roster', GAME: 'game', HISTORY: 'history', GAME_DETAIL: 'game_detail' };
+const VIEWS = { ROSTER: 'roster', GAME: 'game', GAME_DETAIL: 'game_detail' };
 
 function makeId(players) {
   if (players.length === 0) return 1;
@@ -13,12 +13,12 @@ function App() {
   const [view, setView] = useState(VIEWS.ROSTER);
   const [players, setPlayers] = useState(() => loadRoster());
   const [lockedPairs, setLockedPairs] = useState([]);
-  const [rotation, setRotation] = useState([]);
-  const [currentShift, setCurrentShift] = useState(0);
   const [shiftLog, setShiftLog] = useState([]);
+  const [nextPair, setNextPair] = useState(null);
   const [gameName, setGameName] = useState('');
   const [games, setGames] = useState(() => loadGames());
   const [selectedGame, setSelectedGame] = useState(null);
+  const [intensity, setIntensity] = useState(0.3);
 
   useEffect(() => { saveRoster(players); }, [players]);
 
@@ -51,26 +51,30 @@ function App() {
     setLockedPairs(updated);
   }
 
+  function computeNext(log) {
+    const pair = getNextShift(players, lockedPairs, log, intensity);
+    setNextPair(pair);
+  }
+
   function startGame() {
-    const rot = generateRotation(players, lockedPairs);
-    setRotation(rot);
-    setCurrentShift(0);
-    setShiftLog([]);
+    const log = [];
+    setShiftLog(log);
     setGameName(generateGameName());
     setView(VIEWS.GAME);
+    const pair = getNextShift(players, lockedPairs, log, intensity);
+    setNextPair(pair);
   }
 
   function sendOnIce() {
-    if (currentShift >= rotation.length) return;
-    const pair = rotation[currentShift];
-    setShiftLog([...shiftLog, pair]);
-    setCurrentShift(currentShift + 1);
+    if (!nextPair) return;
+    const newLog = [...shiftLog, nextPair];
+    setShiftLog(newLog);
+    const pair = getNextShift(players, lockedPairs, newLog, intensity);
+    setNextPair(pair);
   }
 
   function endGame() {
-    const finalLog = currentShift < rotation.length
-      ? [...shiftLog, rotation[currentShift]]
-      : shiftLog;
+    const finalLog = nextPair ? [...shiftLog, nextPair] : shiftLog;
 
     const stats = {};
     for (const p of players) stats[p.id] = { name: p.name, shifts: 0 };
@@ -96,12 +100,8 @@ function App() {
     };
     saveGame(game);
     setGames([...games, game]);
+    setNextPair(null);
     setView(VIEWS.ROSTER);
-  }
-
-  function regenerateRemaining() {
-    const remaining = generateRotation(players, lockedPairs);
-    setRotation([...rotation.slice(0, currentShift), ...remaining]);
   }
 
   function getShiftCounts() {
@@ -172,6 +172,29 @@ function App() {
         </div>
 
         <div className="section">
+          <h2>Weight Intensity</h2>
+          <p>
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value={intensity}
+              onChange={e => setIntensity(parseFloat(e.target.value))}
+              style={{ width: '100%' }}
+            />
+          </p>
+          <p>
+            {intensity === 0 ? 'Equal ice time' :
+             intensity < 0.3 ? 'Slight weight advantage' :
+             intensity < 0.6 ? 'Moderate weight advantage' :
+             intensity < 0.9 ? 'Strong weight advantage' :
+             'Full weight ratios'}
+            {' '}({Math.round(intensity * 100)}%)
+          </p>
+        </div>
+
+        <div className="section">
           <button onClick={startGame} disabled={players.length < 2}>Start Game</button>
         </div>
 
@@ -193,27 +216,21 @@ function App() {
   if (view === VIEWS.GAME) {
     const counts = getShiftCounts();
     const totalPlayed = shiftLog.length;
-    const currentPair = currentShift < rotation.length ? rotation[currentShift] : null;
-    const gameOver = currentShift >= rotation.length;
 
     return (
       <div>
         <h1>Game: {gameName}</h1>
-        <p>Shift {currentShift + 1} of {rotation.length}</p>
+        <p>Shift {shiftLog.length + 1}</p>
 
-        {currentPair && (
+        {nextPair && (
           <div className="current-pair">
-            Next up: {playerName(currentPair[0])} & {playerName(currentPair[1])}
+            Next up: {playerName(nextPair[0])} & {playerName(nextPair[1])}
           </div>
         )}
 
-        {gameOver && <div className="current-pair">All shifts complete</div>}
-
-        {!gameOver && (
-          <button className="on-ice-btn" onClick={sendOnIce}>
-            On Ice
-          </button>
-        )}
+        <button className="on-ice-btn" onClick={sendOnIce}>
+          On Ice
+        </button>
 
         <button className="end-game-btn" onClick={endGame}>
           End Game
@@ -238,7 +255,30 @@ function App() {
         </div>
 
         <div className="section">
-          <h2>Adjust & Regenerate</h2>
+          <h2>Weight Intensity</h2>
+          <p>
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value={intensity}
+              onChange={e => setIntensity(parseFloat(e.target.value))}
+              style={{ width: '100%' }}
+            />
+          </p>
+          <p>
+            {intensity === 0 ? 'Equal ice time' :
+             intensity < 0.3 ? 'Slight weight advantage' :
+             intensity < 0.6 ? 'Moderate weight advantage' :
+             intensity < 0.9 ? 'Strong weight advantage' :
+             'Full weight ratios'}
+            {' '}({Math.round(intensity * 100)}%)
+          </p>
+        </div>
+
+        <div className="section">
+          <h2>Adjust Weights</h2>
           {players.map(p => (
             <div key={p.id} className="player-row">
               <span>{p.name || `Player ${players.indexOf(p) + 1}`}</span>
@@ -252,7 +292,6 @@ function App() {
               />
             </div>
           ))}
-          <button onClick={regenerateRemaining}>Regenerate Remaining Shifts</button>
         </div>
 
         <div className="section">
