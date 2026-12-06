@@ -25,6 +25,7 @@ function App() {
   const [satPlayers, setSatPlayers] = useState(new Set());
   const [shiftCredit, setShiftCredit] = useState({});
   const [newPlayerName, setNewPlayerName] = useState('');
+  const [opponent, setOpponent] = useState('');
   const [dragIndex, setDragIndex] = useState(null);
   const [dragOverIndex, setDragOverIndex] = useState(null);
 
@@ -157,6 +158,7 @@ function App() {
     setSatPlayers(new Set());
     setShiftCredit({});
     setNewPlayerName('');
+    setOpponent('');
     setGameName(generateGameName());
     setView(VIEWS.GAME);
     const pair = getNextShift(players, lockedPairs, log, intensity);
@@ -196,6 +198,7 @@ function App() {
 
     const game = {
       name: gameName,
+      opponent,
       date: new Date().toISOString(),
       totalShifts,
       shiftLog: finalLog,
@@ -373,7 +376,7 @@ function App() {
           {games.map((g, i) => (
             <div key={i} style={{ marginBottom: 4 }}>
               <button className="nav-btn" onClick={() => { setSelectedGame(g); setView(VIEWS.GAME_DETAIL); }}>
-                {g.name} ({g.totalShifts} shifts)
+                {g.name}{g.opponent ? ` vs ${g.opponent}` : ''}
               </button>
             </div>
           ))}
@@ -389,6 +392,15 @@ function App() {
     return (
       <div>
         <h1>Game: {gameName}</h1>
+        <div className="player-row" style={{ marginBottom: 8 }}>
+          <label>vs:</label>
+          <input
+            type="text"
+            placeholder="Opponent"
+            value={opponent}
+            onChange={e => setOpponent(e.target.value)}
+          />
+        </div>
         <p>Shift {shiftOnlyLog().length + 1}</p>
 
         {nextPair && (
@@ -543,6 +555,7 @@ function App() {
       <div>
         <button className="nav-btn" onClick={() => setView(VIEWS.ROSTER)}>Back</button>
         <h1>{g.name}</h1>
+        {g.opponent && <p><strong>vs {g.opponent}</strong></p>}
         <p>Total shifts: {g.totalShifts}</p>
         <table>
           <thead>
