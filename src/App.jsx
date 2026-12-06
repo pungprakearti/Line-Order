@@ -26,6 +26,7 @@ function App() {
   const [shiftCredit, setShiftCredit] = useState({});
   const [newPlayerName, setNewPlayerName] = useState('');
   const [opponent, setOpponent] = useState('');
+  const [manualSelection, setManualSelection] = useState(new Set());
   const [dragIndex, setDragIndex] = useState(null);
   const [dragOverIndex, setDragOverIndex] = useState(null);
 
@@ -275,6 +276,24 @@ function App() {
     return shiftLog.filter(e => !e.type);
   }
 
+  function toggleManualSelect(id) {
+    const next = new Set(manualSelection);
+    if (next.has(id)) {
+      next.delete(id);
+    } else {
+      if (next.size >= 2) return;
+      next.add(id);
+    }
+    setManualSelection(next);
+  }
+
+  function sendManual() {
+    const ids = [...manualSelection];
+    if (ids.length < 1 || ids.length > 2) return;
+    setNextPair(ids);
+    setManualSelection(new Set());
+  }
+
   function deleteGame(index) {
     const updated = games.filter((_, i) => i !== index);
     setGames(updated);
@@ -412,7 +431,7 @@ function App() {
 
         {nextPair && (
           <div className="current-pair">
-            Next up: {playerName(nextPair[0])} & {playerName(nextPair[1])}
+            Next up: {playerName(nextPair[0])}{nextPair.length > 1 ? ` & ${playerName(nextPair[1])}` : ' (solo)'}
           </div>
         )}
 
@@ -425,6 +444,30 @@ function App() {
         <button className="on-ice-btn" onClick={sendOnIce} disabled={!nextPair}>
           On Ice
         </button>
+
+        <details className="section accordion">
+          <summary><h2>Send Manual</h2></summary>
+          <div className="accordion-body">
+            {players.filter(p => !satPlayers.has(p.id)).map(p => (
+              <label key={p.id} className="manual-player-option">
+                <input
+                  type="checkbox"
+                  checked={manualSelection.has(p.id)}
+                  onChange={() => toggleManualSelect(p.id)}
+                  disabled={!manualSelection.has(p.id) && manualSelection.size >= 2}
+                />
+                <span>{p.name || `Player ${players.indexOf(p) + 1}`}</span>
+              </label>
+            ))}
+            <button
+              onClick={sendManual}
+              disabled={manualSelection.size < 1}
+              style={{ marginTop: 8, width: '100%' }}
+            >
+              Send ({manualSelection.size} selected)
+            </button>
+          </div>
+        </details>
 
         <div className="section" style={{ marginTop: 12 }}>
           <h2>Running Totals</h2>
@@ -546,7 +589,7 @@ function App() {
               shiftNum++;
               return (
                 <div key={i}>
-                  #{shiftNum}: {playerName(entry[0])} & {playerName(entry[1])}
+                  #{shiftNum}: {playerName(entry[0])}{entry.length > 1 ? ` & ${playerName(entry[1])}` : ' (solo)'}
                 </div>
               );
             });
@@ -607,7 +650,7 @@ function App() {
             shiftNum++;
             return (
               <div key={i}>
-                #{shiftNum}: {g.stats[entry[0]]?.name || entry[0]} & {g.stats[entry[1]]?.name || entry[1]}
+                #{shiftNum}: {g.stats[entry[0]]?.name || entry[0]}{entry.length > 1 ? ` & ${g.stats[entry[1]]?.name || entry[1]}` : ' (solo)'}
               </div>
             );
           });
