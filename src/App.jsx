@@ -29,12 +29,17 @@ function App() {
 
   function toggleSat(id) {
     const next = new Set(satPlayers);
-    if (next.has(id)) {
-      next.delete(id);
-    } else {
+    const sitting = !next.has(id);
+    if (sitting) {
       next.add(id);
+    } else {
+      next.delete(id);
     }
     setSatPlayers(next);
+
+    const entry = { type: sitting ? 'sat' : 'unsit', playerId: id, afterShift: shiftLog.length };
+    setShiftLog([...shiftLog, entry]);
+
     const active = players.filter(p => !next.has(p.id));
     if (active.length >= 2) {
       const pair = getNextShift(active, lockedPairs, shiftLog, intensity);
@@ -106,12 +111,13 @@ function App() {
 
     const stats = {};
     for (const p of players) stats[p.id] = { name: p.name, shifts: 0 };
-    for (const pair of finalLog) {
-      for (const id of pair) {
+    for (const entry of finalLog) {
+      if (entry.type) continue;
+      for (const id of entry) {
         if (stats[id]) stats[id].shifts++;
       }
     }
-    const totalShifts = finalLog.length;
+    const totalShifts = finalLog.filter(e => !e.type).length;
     for (const id in stats) {
       stats[id].percentage = totalShifts > 0
         ? ((stats[id].shifts / totalShifts) * 100).toFixed(1)
@@ -135,12 +141,17 @@ function App() {
   function getShiftCounts() {
     const counts = {};
     for (const p of players) counts[p.id] = 0;
-    for (const pair of shiftLog) {
-      for (const id of pair) {
+    for (const entry of shiftLog) {
+      if (entry.type) continue;
+      for (const id of entry) {
         if (counts[id] !== undefined) counts[id]++;
       }
     }
     return counts;
+  }
+
+  function shiftOnlyLog() {
+    return shiftLog.filter(e => !e.type);
   }
 
   function playerName(id) {
@@ -243,7 +254,7 @@ function App() {
 
   if (view === VIEWS.GAME) {
     const counts = getShiftCounts();
-    const totalPlayed = shiftLog.length;
+    const totalPlayed = shiftOnlyLog().length;
 
     return (
       <div>
@@ -339,11 +350,31 @@ function App() {
         <div className="section">
           <h2>Shift Log</h2>
           {shiftLog.length === 0 && <p>No shifts played yet.</p>}
-          {shiftLog.map((pair, i) => (
-            <div key={i}>
-              #{i + 1}: {playerName(pair[0])} & {playerName(pair[1])}
-            </div>
-          ))}
+          {(() => {
+            let shiftNum = 0;
+            return shiftLog.map((entry, i) => {
+              if (entry.type === 'sat') {
+                return (
+                  <div key={i} style={{ color: '#c00', fontStyle: 'italic' }}>
+                    -- {playerName(entry.playerId)} sat --
+                  </div>
+                );
+              }
+              if (entry.type === 'unsit') {
+                return (
+                  <div key={i} style={{ color: '#080', fontStyle: 'italic' }}>
+                    -- {playerName(entry.playerId)} back in --
+                  </div>
+                );
+              }
+              shiftNum++;
+              return (
+                <div key={i}>
+                  #{shiftNum}: {playerName(entry[0])} & {playerName(entry[1])}
+                </div>
+              );
+            });
+          })()}
         </div>
       </div>
     );
@@ -372,11 +403,31 @@ function App() {
         </table>
 
         <h2 style={{ marginTop: 12 }}>Shift Log</h2>
-        {g.shiftLog.map((pair, i) => (
-          <div key={i}>
-            #{i + 1}: {g.stats[pair[0]]?.name || pair[0]} & {g.stats[pair[1]]?.name || pair[1]}
-          </div>
-        ))}
+        {(() => {
+          let shiftNum = 0;
+          return g.shiftLog.map((entry, i) => {
+            if (entry.type === 'sat') {
+              return (
+                <div key={i} style={{ color: '#c00', fontStyle: 'italic' }}>
+                  -- {g.stats[entry.playerId]?.name || entry.playerId} sat --
+                </div>
+              );
+            }
+            if (entry.type === 'unsit') {
+              return (
+                <div key={i} style={{ color: '#080', fontStyle: 'italic' }}>
+                  -- {g.stats[entry.playerId]?.name || entry.playerId} back in --
+                </div>
+              );
+            }
+            shiftNum++;
+            return (
+              <div key={i}>
+                #{shiftNum}: {g.stats[entry[0]]?.name || entry[0]} & {g.stats[entry[1]]?.name || entry[1]}
+              </div>
+            );
+          });
+        })()}
       </div>
     );
   }
