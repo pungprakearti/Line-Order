@@ -98,6 +98,33 @@ h2 { font-size: 1.2rem; margin-bottom: 6px; }
   margin-bottom: 6px;
 }
 
+.accordion summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.accordion summary::before {
+  content: '\25B6';
+  font-size: 12px;
+  transition: transform 0.15s;
+}
+
+.accordion[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.accordion summary h2 {
+  margin: 0;
+  display: inline;
+}
+
+.accordion-body {
+  padding-top: 8px;
+}
+
 .drag-handle {
   cursor: grab;
   font-size: 20px;

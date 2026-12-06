@@ -426,53 +426,59 @@ function App() {
           </table>
         </div>
 
-        <div className="section">
-          <h2>Add Player</h2>
-          <div className="player-row">
-            <input
-              type="text"
-              placeholder="Player name"
-              value={newPlayerName}
-              onChange={e => setNewPlayerName(e.target.value)}
-            />
-            <button onClick={addPlayerMidGame} disabled={!newPlayerName.trim()}>Add</button>
-          </div>
-        </div>
-
-        <div className="section">
-          <h2>Weight Intensity</h2>
-          <p>
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.05"
-              value={intensity}
-              onChange={e => setIntensity(parseFloat(e.target.value))}
-              style={{ width: '100%' }}
-            />
-          </p>
-          <p>
-            {intensity === 0 ? 'Equal ice time' :
-             intensity < 0.3 ? 'Slight weight advantage' :
-             intensity < 0.6 ? 'Moderate weight advantage' :
-             intensity < 0.9 ? 'Strong weight advantage' :
-             'Full weight ratios'}
-            {' '}({Math.round(intensity * 100)}%)
-          </p>
-        </div>
-
-        <div className="section">
-          <h2>Adjust Weights</h2>
-          {players.map(p => (
-            <div key={p.id} className="player-row">
-              <span style={{ flex: 1 }}>{p.name || `Player ${players.indexOf(p) + 1}`}</span>
-              <button className="weight-btn" onClick={() => updatePlayer(p.id, 'weight', Math.max(1, p.weight - 1))} disabled={p.weight <= 1}>-</button>
-              <span className="weight-display">{p.weight}</span>
-              <button className="weight-btn" onClick={() => updatePlayer(p.id, 'weight', Math.min(10, p.weight + 1))} disabled={p.weight >= 10}>+</button>
+        <details className="section accordion">
+          <summary><h2>Add Player</h2></summary>
+          <div className="accordion-body">
+            <div className="player-row">
+              <input
+                type="text"
+                placeholder="Player name"
+                value={newPlayerName}
+                onChange={e => setNewPlayerName(e.target.value)}
+              />
+              <button onClick={addPlayerMidGame} disabled={!newPlayerName.trim()}>Add</button>
             </div>
-          ))}
-        </div>
+          </div>
+        </details>
+
+        <details className="section accordion">
+          <summary><h2>Weight Intensity</h2></summary>
+          <div className="accordion-body">
+            <p>
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+                value={intensity}
+                onChange={e => setIntensity(parseFloat(e.target.value))}
+                style={{ width: '100%' }}
+              />
+            </p>
+            <p>
+              {intensity === 0 ? 'Equal ice time' :
+               intensity < 0.3 ? 'Slight weight advantage' :
+               intensity < 0.6 ? 'Moderate weight advantage' :
+               intensity < 0.9 ? 'Strong weight advantage' :
+               'Full weight ratios'}
+              {' '}({Math.round(intensity * 100)}%)
+            </p>
+          </div>
+        </details>
+
+        <details className="section accordion">
+          <summary><h2>Adjust Weights</h2></summary>
+          <div className="accordion-body">
+            {players.map(p => (
+              <div key={p.id} className="player-row">
+                <span style={{ flex: 1 }}>{p.name || `Player ${players.indexOf(p) + 1}`}</span>
+                <button className="weight-btn" onClick={() => updatePlayer(p.id, 'weight', Math.max(1, p.weight - 1))} disabled={p.weight <= 1}>-</button>
+                <span className="weight-display">{p.weight}</span>
+                <button className="weight-btn" onClick={() => updatePlayer(p.id, 'weight', Math.min(10, p.weight + 1))} disabled={p.weight >= 10}>+</button>
+              </div>
+            ))}
+          </div>
+        </details>
 
         <div className="section">
           <button className="end-game-btn" onClick={endGame}>
