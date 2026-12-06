@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { loadRoster, saveRoster, loadGames, saveGame, generateGameName } from './storage';
+import { loadRoster, saveRoster, loadGames, saveGame, saveAllGames, generateGameName } from './storage';
 import { getNextShift } from './rotation';
 
 const VIEWS = { ROSTER: 'roster', GAME: 'game', GAME_DETAIL: 'game_detail' };
@@ -275,6 +275,12 @@ function App() {
     return shiftLog.filter(e => !e.type);
   }
 
+  function deleteGame(index) {
+    const updated = games.filter((_, i) => i !== index);
+    setGames(updated);
+    saveAllGames(updated);
+  }
+
   function playerName(id) {
     const p = players.find(p => p.id === id);
     if (!p) return 'Unknown';
@@ -374,10 +380,11 @@ function App() {
           <h2>Game History</h2>
           {games.length === 0 && <p>No games yet.</p>}
           {games.map((g, i) => (
-            <div key={i} style={{ marginBottom: 4 }}>
-              <button className="nav-btn" onClick={() => { setSelectedGame(g); setView(VIEWS.GAME_DETAIL); }}>
+            <div key={i} style={{ marginBottom: 4, display: 'flex', gap: 4, alignItems: 'center' }}>
+              <button className="nav-btn" style={{ flex: 1 }} onClick={() => { setSelectedGame(g); setView(VIEWS.GAME_DETAIL); }}>
                 {g.name}{g.opponent ? ` vs ${g.opponent}` : ''}
               </button>
+              <button onClick={() => deleteGame(i)} style={{ fontSize: 14, padding: '4px 8px', color: '#c00' }}>X</button>
             </div>
           ))}
         </div>

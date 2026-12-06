@@ -27,6 +27,10 @@ export function saveGame(game) {
   localStorage.setItem(GAMES_KEY, JSON.stringify(games));
 }
 
+export function saveAllGames(games) {
+  localStorage.setItem(GAMES_KEY, JSON.stringify(games));
+}
+
 export function generateGameName() {
   const now = new Date();
   const dateStr = `${now.getMonth() + 1}-${now.getDate()}-${now.getFullYear()}`;
