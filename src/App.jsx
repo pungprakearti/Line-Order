@@ -20,6 +20,8 @@ function App() {
   const [selectedGame, setSelectedGame] = useState(null);
   const [intensity, setIntensity] = useState(0.3);
   const [satPlayers, setSatPlayers] = useState(new Set());
+  const [shiftCredit, setShiftCredit] = useState({});
+  const [newPlayerName, setNewPlayerName] = useState('');
 
   useEffect(() => { saveRoster(players); }, [players]);
 
@@ -42,7 +44,7 @@ function App() {
 
     const active = players.filter(p => !next.has(p.id));
     if (active.length >= 2) {
-      const pair = getNextShift(active, lockedPairs, shiftLog, intensity);
+      const pair = getNextShift(active, lockedPairs, shiftLog, intensity, shiftCredit);
       setNextPair(pair);
     } else {
       setNextPair(null);
@@ -87,6 +89,8 @@ function App() {
     const log = [];
     setShiftLog(log);
     setSatPlayers(new Set());
+    setShiftCredit({});
+    setNewPlayerName('');
     setGameName(generateGameName());
     setView(VIEWS.GAME);
     const pair = getNextShift(players, lockedPairs, log, intensity);
@@ -99,7 +103,7 @@ function App() {
     setShiftLog(newLog);
     const active = activePlayers();
     if (active.length >= 2) {
-      const pair = getNextShift(active, lockedPairs, newLog, intensity);
+      const pair = getNextShift(active, lockedPairs, newLog, intensity, shiftCredit);
       setNextPair(pair);
     } else {
       setNextPair(null);
@@ -136,6 +140,54 @@ function App() {
     setGames([...games, game]);
     setNextPair(null);
     setView(VIEWS.ROSTER);
+  }
+
+  function addPlayerMidGame() {
+    if (!newPlayerName.trim()) return;
+    const id = makeId(players);
+    const newPlayer = { id, name: newPlayerName.trim(), weight: 1 };
+    const updatedPlayers = [...players, newPlayer];
+    setPlayers(updatedPlayers);
+    setNewPlayerName('');
+
+    const counts = {};
+    for (const p of players) counts[p.id] = 0;
+    for (const entry of shiftLog) {
+      if (entry.type) continue;
+      for (const pid of entry) {
+        if (counts[pid] !== undefined) counts[pid]++;
+      }
+    }
+
+    const everyoneHasShifted = players
+      .filter(p => !satPlayers.has(p.id))
+      .every(p => (counts[p.id] || 0) > 0);
+
+    // Give credit equal to the average so they don't get catch-up priority
+    const activeCounts = Object.values(counts).filter((_, i) => !satPlayers.has(players[i]?.id));
+    const avg = activeCounts.length > 0
+      ? activeCounts.reduce((a, b) => a + b, 0) / activeCounts.length
+      : 0;
+
+    const newCredit = { ...shiftCredit };
+    if (everyoneHasShifted) {
+      // Enter rotation immediately but at average credit (no catch-up)
+      newCredit[id] = Math.floor(avg);
+    } else {
+      // Go to the bottom - give them more credit than average so others go first
+      newCredit[id] = Math.ceil(avg) + 1;
+    }
+    setShiftCredit(newCredit);
+
+    // Add log entry
+    setShiftLog([...shiftLog, { type: 'added', playerId: id }]);
+
+    // Recalculate next pair with updated roster
+    const active = updatedPlayers.filter(p => !satPlayers.has(p.id));
+    if (active.length >= 2) {
+      const pair = getNextShift(active, lockedPairs, shiftLog, intensity, newCredit);
+      setNextPair(pair);
+    }
   }
 
   function getShiftCounts() {
@@ -259,7 +311,7 @@ function App() {
     return (
       <div>
         <h1>Game: {gameName}</h1>
-        <p>Shift {shiftLog.length + 1}</p>
+        <p>Shift {shiftOnlyLog().length + 1}</p>
 
         {nextPair && (
           <div className="current-pair">
@@ -293,7 +345,7 @@ function App() {
                     <td>{totalPlayed > 0 ? ((counts[p.id] || 0) / totalPlayed * 100).toFixed(1) : '0.0'}%</td>
                     <td>
                       <button onClick={() => toggleSat(p.id)} style={{ fontSize: 14, padding: '4px 8px' }}>
-                        {isSat ? 'Unsit' : 'Sit'}
+                        {isSat ? 'Back In' : 'Sit/Swap'}
                       </button>
                     </td>
                   </tr>
@@ -301,6 +353,19 @@ function App() {
               })}
             </tbody>
           </table>
+        </div>
+
+        <div className="section">
+          <h2>Add Player</h2>
+          <div className="player-row">
+            <input
+              type="text"
+              placeholder="Player name"
+              value={newPlayerName}
+              onChange={e => setNewPlayerName(e.target.value)}
+            />
+            <button onClick={addPlayerMidGame} disabled={!newPlayerName.trim()}>Add</button>
+          </div>
         </div>
 
         <div className="section">
@@ -369,6 +434,13 @@ function App() {
                   </div>
                 );
               }
+              if (entry.type === 'added') {
+                return (
+                  <div key={i} style={{ color: '#06c', fontStyle: 'italic' }}>
+                    -- {playerName(entry.playerId)} added --
+                  </div>
+                );
+              }
               shiftNum++;
               return (
                 <div key={i}>
@@ -419,6 +491,13 @@ function App() {
               return (
                 <div key={i} style={{ color: '#080', fontStyle: 'italic' }}>
                   -- {g.stats[entry.playerId]?.name || entry.playerId} back in --
+                </div>
+              );
+            }
+            if (entry.type === 'added') {
+              return (
+                <div key={i} style={{ color: '#06c', fontStyle: 'italic' }}>
+                  -- {g.stats[entry.playerId]?.name || entry.playerId} added --
                 </div>
               );
             }

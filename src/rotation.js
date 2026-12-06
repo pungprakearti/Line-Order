@@ -1,4 +1,4 @@
-export function getNextShift(players, lockedPairs, shiftLog, intensity) {
+export function getNextShift(players, lockedPairs, shiftLog, intensity, shiftCredit = {}) {
   if (players.length < 2) return null;
 
   // Filter to only actual shift pairs (exclude sat/unsit events)
@@ -18,7 +18,7 @@ export function getNextShift(players, lockedPairs, shiftLog, intensity) {
   }
 
   const shiftCounts = {};
-  for (const p of players) shiftCounts[p.id] = 0;
+  for (const p of players) shiftCounts[p.id] = shiftCredit[p.id] || 0;
   for (const pair of shifts) {
     for (const id of pair) {
       if (shiftCounts[id] !== undefined) shiftCounts[id]++;
