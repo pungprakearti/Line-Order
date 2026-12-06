@@ -605,7 +605,20 @@ function App() {
       <div>
         <button className="nav-btn" onClick={() => setView(VIEWS.ROSTER)}>Back</button>
         <h1>{g.name}</h1>
-        {g.opponent && <p><strong>vs {g.opponent}</strong></p>}
+        <div className="player-row" style={{ marginBottom: 8 }}>
+          <label>vs:</label>
+          <input
+            type="text"
+            placeholder="Opponent"
+            value={g.opponent || ''}
+            onChange={e => {
+              const updated = games.map(game => game === g ? { ...game, opponent: e.target.value } : game);
+              setGames(updated);
+              setSelectedGame({ ...g, opponent: e.target.value });
+              saveAllGames(updated);
+            }}
+          />
+        </div>
         <p>Total shifts: {g.totalShifts}</p>
         <table>
           <thead>
