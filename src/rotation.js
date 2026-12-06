@@ -1,6 +1,9 @@
 export function getNextShift(players, lockedPairs, shiftLog, intensity) {
   if (players.length < 2) return null;
 
+  // Filter to only actual shift pairs (exclude sat/unsit events)
+  const shifts = shiftLog.filter(e => !e.type);
+
   // Blend weights toward the average based on intensity (0 = equal, 1 = full weights)
   const avgWeight = players.reduce((sum, p) => sum + p.weight, 0) / players.length;
   const effectiveWeight = {};
@@ -16,7 +19,7 @@ export function getNextShift(players, lockedPairs, shiftLog, intensity) {
 
   const shiftCounts = {};
   for (const p of players) shiftCounts[p.id] = 0;
-  for (const pair of shiftLog) {
+  for (const pair of shifts) {
     for (const id of pair) {
       if (shiftCounts[id] !== undefined) shiftCounts[id]++;
     }
@@ -28,7 +31,7 @@ export function getNextShift(players, lockedPairs, shiftLog, intensity) {
     return targetShare[id] - (shiftCounts[id] / totalPlayerShifts);
   }
 
-  const lastPair = shiftLog.length > 0 ? shiftLog[shiftLog.length - 1] : [];
+  const lastPair = shifts.length > 0 ? shifts[shifts.length - 1] : [];
   const onIce = new Set(lastPair);
 
   const lockedMap = new Map();
@@ -45,7 +48,7 @@ export function getNextShift(players, lockedPairs, shiftLog, intensity) {
   }
 
   const pairUsage = {};
-  for (const pair of shiftLog) {
+  for (const pair of shifts) {
     const pk = pairKey(pair[0], pair[1]);
     pairUsage[pk] = (pairUsage[pk] || 0) + 1;
   }
