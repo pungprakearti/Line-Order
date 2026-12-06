@@ -19,8 +19,30 @@ function App() {
   const [games, setGames] = useState(() => loadGames());
   const [selectedGame, setSelectedGame] = useState(null);
   const [intensity, setIntensity] = useState(0.3);
+  const [satPlayers, setSatPlayers] = useState(new Set());
 
   useEffect(() => { saveRoster(players); }, [players]);
+
+  function activePlayers() {
+    return players.filter(p => !satPlayers.has(p.id));
+  }
+
+  function toggleSat(id) {
+    const next = new Set(satPlayers);
+    if (next.has(id)) {
+      next.delete(id);
+    } else {
+      next.add(id);
+    }
+    setSatPlayers(next);
+    const active = players.filter(p => !next.has(p.id));
+    if (active.length >= 2) {
+      const pair = getNextShift(active, lockedPairs, shiftLog, intensity);
+      setNextPair(pair);
+    } else {
+      setNextPair(null);
+    }
+  }
 
   function addPlayer() {
     setPlayers([...players, { id: makeId(players), name: '', weight: 1 }]);
@@ -59,6 +81,7 @@ function App() {
   function startGame() {
     const log = [];
     setShiftLog(log);
+    setSatPlayers(new Set());
     setGameName(generateGameName());
     setView(VIEWS.GAME);
     const pair = getNextShift(players, lockedPairs, log, intensity);
@@ -69,8 +92,13 @@ function App() {
     if (!nextPair) return;
     const newLog = [...shiftLog, nextPair];
     setShiftLog(newLog);
-    const pair = getNextShift(players, lockedPairs, newLog, intensity);
-    setNextPair(pair);
+    const active = activePlayers();
+    if (active.length >= 2) {
+      const pair = getNextShift(active, lockedPairs, newLog, intensity);
+      setNextPair(pair);
+    } else {
+      setNextPair(null);
+    }
   }
 
   function endGame() {
@@ -228,7 +256,13 @@ function App() {
           </div>
         )}
 
-        <button className="on-ice-btn" onClick={sendOnIce}>
+        {!nextPair && activePlayers().length < 2 && (
+          <div className="current-pair" style={{ background: '#fdd' }}>
+            Not enough active players - unsit someone to continue
+          </div>
+        )}
+
+        <button className="on-ice-btn" onClick={sendOnIce} disabled={!nextPair}>
           On Ice
         </button>
 
@@ -240,16 +274,24 @@ function App() {
           <h2>Running Totals</h2>
           <table>
             <thead>
-              <tr><th>Player</th><th>Shifts</th><th>%</th></tr>
+              <tr><th>Player</th><th>Shifts</th><th>%</th><th></th></tr>
             </thead>
             <tbody>
-              {players.map(p => (
-                <tr key={p.id}>
-                  <td>{p.name || `Player ${players.indexOf(p) + 1}`}</td>
-                  <td>{counts[p.id] || 0}</td>
-                  <td>{totalPlayed > 0 ? ((counts[p.id] || 0) / totalPlayed * 100).toFixed(1) : '0.0'}%</td>
-                </tr>
-              ))}
+              {players.map(p => {
+                const isSat = satPlayers.has(p.id);
+                return (
+                  <tr key={p.id} style={isSat ? { opacity: 0.4, textDecoration: 'line-through' } : {}}>
+                    <td>{p.name || `Player ${players.indexOf(p) + 1}`}{isSat ? ' (SAT)' : ''}</td>
+                    <td>{counts[p.id] || 0}</td>
+                    <td>{totalPlayed > 0 ? ((counts[p.id] || 0) / totalPlayed * 100).toFixed(1) : '0.0'}%</td>
+                    <td>
+                      <button onClick={() => toggleSat(p.id)} style={{ fontSize: 14, padding: '4px 8px' }}>
+                        {isSat ? 'Unsit' : 'Sit'}
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
