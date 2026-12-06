@@ -89,6 +89,10 @@ h2 { font-size: 1.2rem; margin-bottom: 6px; }
 .nav-btn {
   margin-right: 8px;
   margin-bottom: 8px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .lock-row {
