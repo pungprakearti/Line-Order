@@ -6,29 +6,29 @@ export function generateRotation(players, lockedPairs) {
 
   const targetPerPlayer = {};
   for (const p of players) {
-    targetPerPlayer[p.id] = Math.round((p.weight / totalWeight) * targetShifts * 2);
+    targetPerPlayer[p.id] = (p.weight / totalWeight) * targetShifts * 2;
   }
 
   const shifts = [];
   const shiftCounts = {};
   for (const p of players) shiftCounts[p.id] = 0;
 
-  const lockedSet = new Set(lockedPairs.map(lp => `${lp[0]}-${lp[1]}`));
-
-  function isLocked(a, b) {
-    return lockedSet.has(`${a}-${b}`) || lockedSet.has(`${b}-${a}`);
-  }
-
-  function getLockedPartner(id) {
-    for (const lp of lockedPairs) {
-      if (lp[0] === id) return lp[1];
-      if (lp[1] === id) return lp[0];
-    }
-    return null;
+  const lockedMap = new Map();
+  for (const lp of lockedPairs) {
+    lockedMap.set(lp[0], lp[1]);
+    lockedMap.set(lp[1], lp[0]);
   }
 
   for (let i = 0; i < targetShifts; i++) {
-    const sortedPlayers = [...players].sort((a, b) => {
+    const lastPair = shifts.length > 0 ? shifts[shifts.length - 1] : [];
+    const onIce = new Set(lastPair);
+
+    const eligible = players.filter(p => !onIce.has(p.id));
+
+    // If fewer than 2 eligible (e.g. only 3 players), allow one repeat
+    const pool = eligible.length >= 2 ? eligible : players;
+
+    const sorted = [...pool].sort((a, b) => {
       const aDeficit = targetPerPlayer[a.id] - shiftCounts[a.id];
       const bDeficit = targetPerPlayer[b.id] - shiftCounts[b.id];
       return bDeficit - aDeficit;
@@ -36,20 +36,21 @@ export function generateRotation(players, lockedPairs) {
 
     let pair = null;
 
-    for (const p of sortedPlayers) {
-      const partner = getLockedPartner(p.id);
-      if (partner !== null) {
-        pair = [p.id, partner];
-        break;
+    // Try the player with the biggest deficit first
+    for (const candidate of sorted) {
+      const lockedPartner = lockedMap.get(candidate.id);
+      if (lockedPartner !== undefined) {
+        // Only use locked pair if partner is also eligible (not on ice)
+        if (!onIce.has(lockedPartner) || eligible.length < 2) {
+          pair = [candidate.id, lockedPartner];
+          break;
+        }
       }
     }
 
     if (!pair) {
-      const first = sortedPlayers[0];
-      const remaining = sortedPlayers.slice(1).filter(p => !isLocked(first.id, p.id) || lockedPairs.some(lp =>
-        (lp[0] === first.id && lp[1] === p.id) || (lp[1] === first.id && lp[0] === p.id)
-      ));
-      const second = remaining.length > 0 ? remaining[0] : sortedPlayers[1];
+      const first = sorted[0];
+      const second = sorted.find(p => p.id !== first.id);
       pair = [first.id, second.id];
     }
 
