@@ -55,6 +55,14 @@ function App() {
     setPlayers([...players, { id: makeId(players), name: '', weight: 1 }]);
   }
 
+  function movePlayer(index, direction) {
+    const target = index + direction;
+    if (target < 0 || target >= players.length) return;
+    const updated = [...players];
+    [updated[index], updated[target]] = [updated[target], updated[index]];
+    setPlayers(updated);
+  }
+
   function removePlayer(id) {
     setPlayers(players.filter(p => p.id !== id));
     setLockedPairs(lockedPairs.filter(lp => lp[0] !== id && lp[1] !== id));
@@ -219,22 +227,19 @@ function App() {
 
         <div className="section">
           <h2>Roster</h2>
-          {players.map(p => (
+          {players.map((p, idx) => (
             <div key={p.id} className="player-row">
+              <button className="move-btn" onClick={() => movePlayer(idx, -1)} disabled={idx === 0}>&#9650;</button>
+              <button className="move-btn" onClick={() => movePlayer(idx, 1)} disabled={idx === players.length - 1}>&#9660;</button>
               <input
                 type="text"
                 placeholder="Name"
                 value={p.name}
                 onChange={e => updatePlayer(p.id, 'name', e.target.value)}
               />
-              <label>Wt:</label>
-              <input
-                type="number"
-                min="1"
-                max="10"
-                value={p.weight}
-                onChange={e => updatePlayer(p.id, 'weight', Math.max(1, parseInt(e.target.value) || 1))}
-              />
+              <button className="weight-btn" onClick={() => updatePlayer(p.id, 'weight', Math.max(1, p.weight - 1))} disabled={p.weight <= 1}>-</button>
+              <span className="weight-display">{p.weight}</span>
+              <button className="weight-btn" onClick={() => updatePlayer(p.id, 'weight', Math.min(10, p.weight + 1))} disabled={p.weight >= 10}>+</button>
               <button onClick={() => removePlayer(p.id)}>X</button>
             </div>
           ))}
@@ -395,15 +400,10 @@ function App() {
           <h2>Adjust Weights</h2>
           {players.map(p => (
             <div key={p.id} className="player-row">
-              <span>{p.name || `Player ${players.indexOf(p) + 1}`}</span>
-              <label>Wt:</label>
-              <input
-                type="number"
-                min="1"
-                max="10"
-                value={p.weight}
-                onChange={e => updatePlayer(p.id, 'weight', Math.max(1, parseInt(e.target.value) || 1))}
-              />
+              <span style={{ flex: 1 }}>{p.name || `Player ${players.indexOf(p) + 1}`}</span>
+              <button className="weight-btn" onClick={() => updatePlayer(p.id, 'weight', Math.max(1, p.weight - 1))} disabled={p.weight <= 1}>-</button>
+              <span className="weight-display">{p.weight}</span>
+              <button className="weight-btn" onClick={() => updatePlayer(p.id, 'weight', Math.min(10, p.weight + 1))} disabled={p.weight >= 10}>+</button>
             </div>
           ))}
         </div>

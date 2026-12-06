@@ -97,3 +97,27 @@ h2 { font-size: 1.2rem; margin-bottom: 6px; }
   gap: 8px;
   margin-bottom: 6px;
 }
+
+.move-btn {
+  padding: 6px 10px;
+  font-size: 14px;
+  line-height: 1;
+  min-width: 36px;
+  min-height: 36px;
+}
+
+.weight-btn {
+  padding: 6px 14px;
+  font-size: 20px;
+  font-weight: bold;
+  min-width: 44px;
+  min-height: 44px;
+  line-height: 1;
+}
+
+.weight-display {
+  font-size: 18px;
+  font-weight: bold;
+  min-width: 24px;
+  text-align: center;
+}
