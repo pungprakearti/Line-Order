@@ -457,9 +457,7 @@ function App() {
           </p>
         </div>
 
-        <div className="section">
-          <GameButton onClick={startGame} disabled={players.length < 2}>Start Game</GameButton>
-        </div>
+        <GameButton onClick={startGame} disabled={players.length < 2}>Start Game</GameButton>
 
         <div className="section">
           <h2>Game History</h2>
