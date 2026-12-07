@@ -93,7 +93,7 @@ h2 {
 }
 
 .game-btn {
-  padding: 14px 28px;
+  height: 55px;
   font-size: 18px;
   font-weight: 600;
   width: 100%;
@@ -132,9 +132,12 @@ h2 {
 }
 
 .current-pair {
-  font-size: 1.25rem;
+  font-size: 1.1rem;
   font-weight: 700;
-  padding: 16px;
+  height: 55px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: white;
   text-align: center;
   margin-bottom: 10px;
