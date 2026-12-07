@@ -529,7 +529,7 @@ function App() {
               <tr><th>Player</th><th>Shifts</th><th>%</th><th></th></tr>
             </thead>
             <tbody>
-              {players.map(p => {
+              {[...players].sort((a, b) => (counts[b.id] || 0) - (counts[a.id] || 0)).map(p => {
                 const isSat = satPlayers.has(p.id);
                 return (
                   <tr key={p.id} style={isSat ? { opacity: 0.4, textDecoration: 'line-through' } : {}}>
