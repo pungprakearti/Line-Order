@@ -28,7 +28,10 @@ React 19 + Vite 8. Single-page app, no routing.
 - **No catch-up**: sat/added players re-enter at average credit, never get priority to "make up" missed time
 - **Weight intensity**: blends weights toward average so weighted players get a slight edge, not a dramatic one
 - **Manual override**: coach can bypass the algorithm for any shift (1 or 2 players)
+- **Spread target**: shifts are spaced evenly - players can't go on-off-on; ideal gap derived from target share
+- **Weight-mismatch penalty**: high-weight players paired with low-weight players by default; two high-weight players only pair as last resort
+- **Upcoming pairings**: next 3 pairings shown during gameplay, recalculated on every state change
 
 ## Status
 
-v0.0.3. Core functionality complete. Styling is intentionally plain - design pass planned after feature set is finalized.
+v0.0.4. Spread target, weight-mismatch penalty, and upcoming pairings preview added.

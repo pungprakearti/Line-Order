@@ -1,10 +1,8 @@
 export function getNextShift(players, lockedPairs, shiftLog, intensity, shiftCredit = {}) {
   if (players.length < 2) return null;
 
-  // Filter to only actual shift pairs (exclude sat/unsit events)
   const shifts = shiftLog.filter(e => !e.type);
 
-  // Blend weights toward the average based on intensity (0 = equal, 1 = full weights)
   const avgWeight = players.reduce((sum, p) => sum + p.weight, 0) / players.length;
   const effectiveWeight = {};
   for (const p of players) {
@@ -29,6 +27,49 @@ export function getNextShift(players, lockedPairs, shiftLog, intensity, shiftCre
 
   function deficit(id) {
     return targetShare[id] - (shiftCounts[id] / totalPlayerShifts);
+  }
+
+  // Spread target: compute how many shifts since each player last played
+  const lastPlayed = {};
+  for (const p of players) lastPlayed[p.id] = -Infinity;
+  for (let i = 0; i < shifts.length; i++) {
+    for (const id of shifts[i]) {
+      if (lastPlayed[id] !== undefined) lastPlayed[id] = i;
+    }
+  }
+
+  function gapSinceLastShift(id) {
+    if (lastPlayed[id] === -Infinity) return Infinity;
+    return shifts.length - lastPlayed[id];
+  }
+
+  // Ideal gap: how many shifts between appearances based on target share
+  // A player with targetShare 0.5 should play every 2 shifts, so idealGap = 1/targetShare
+  // but they share shifts with a partner, so the gap is roughly (1/targetShare)/1
+  function idealGap(id) {
+    return 1 / targetShare[id];
+  }
+
+  // Spread penalty: if a player's gap is below their ideal, penalize them
+  function spreadPenalty(id) {
+    const gap = gapSinceLastShift(id);
+    if (gap === Infinity) return 0;
+    const ideal = idealGap(id);
+    if (gap >= ideal) return 0;
+    // Stronger penalty the closer to 0 gap (just played)
+    const ratio = gap / ideal;
+    return -0.5 * (1 - ratio);
+  }
+
+  // Weight-mismatch penalty: penalize pairs where both players are above average weight
+  function mismatchPenalty(p1, p2) {
+    const w1 = players.find(p => p.id === p1).weight;
+    const w2 = players.find(p => p.id === p2).weight;
+    if (w1 > avgWeight && w2 > avgWeight) {
+      const excess = ((w1 - avgWeight) + (w2 - avgWeight)) / avgWeight;
+      return -0.4 * excess;
+    }
+    return 0;
   }
 
   const lastPair = shifts.length > 0 ? shifts[shifts.length - 1] : [];
@@ -65,7 +106,9 @@ export function getNextShift(players, lockedPairs, shiftLog, intensity, shiftCre
       if (lockedSet.has(p1.id) && lockedMap.get(p1.id) !== p2.id) continue;
       if (lockedSet.has(p2.id) && lockedMap.get(p2.id) !== p1.id) continue;
 
-      const score = deficit(p1.id) + deficit(p2.id);
+      const score = deficit(p1.id) + deficit(p2.id)
+        + spreadPenalty(p1.id) + spreadPenalty(p2.id)
+        + mismatchPenalty(p1.id, p2.id);
       const pk = pairKey(p1.id, p2.id);
       const usage = pairUsage[pk] || 0;
 
@@ -81,4 +124,18 @@ export function getNextShift(players, lockedPairs, shiftLog, intensity, shiftCre
   });
 
   return candidates.length > 0 ? candidates[0].pair : [pool[0].id, pool[1].id];
+}
+
+export function getUpcomingShifts(players, lockedPairs, shiftLog, intensity, shiftCredit = {}, count = 3) {
+  const upcoming = [];
+  let simLog = [...shiftLog];
+
+  for (let i = 0; i < count; i++) {
+    const pair = getNextShift(players, lockedPairs, simLog, intensity, shiftCredit);
+    if (!pair) break;
+    upcoming.push(pair);
+    simLog = [...simLog, pair];
+  }
+
+  return upcoming;
 }

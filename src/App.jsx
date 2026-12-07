@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { loadRoster, saveRoster, loadGames, saveGame, saveAllGames, generateGameName } from './storage';
-import { getNextShift } from './rotation';
+import { getNextShift, getUpcomingShifts } from './rotation';
 
 const VIEWS = { ROSTER: 'roster', GAME: 'game', GAME_DETAIL: 'game_detail' };
 
@@ -414,6 +414,10 @@ function App() {
   if (view === VIEWS.GAME) {
     const counts = getShiftCounts();
     const totalPlayed = shiftOnlyLog().length;
+    const active = activePlayers();
+    const upcoming = active.length >= 2
+      ? getUpcomingShifts(active, lockedPairs, shiftLog, intensity, shiftCredit, 3)
+      : [];
 
     return (
       <div>
@@ -444,6 +448,17 @@ function App() {
         <button className="on-ice-btn" onClick={sendOnIce} disabled={!nextPair}>
           On Ice
         </button>
+
+        {upcoming.length > 1 && (
+          <div className="upcoming-list">
+            {upcoming.slice(1).map((pair, i) => (
+              <div key={i} className="upcoming-item">
+                <span className="upcoming-label">{i === 0 ? 'On deck' : 'In the hole'}</span>
+                <span>{playerName(pair[0])}{pair.length > 1 ? ` & ${playerName(pair[1])}` : ' (solo)'}</span>
+              </div>
+            ))}
+          </div>
+        )}
 
         <details className="section accordion">
           <summary><h2>Send Manual</h2></summary>
