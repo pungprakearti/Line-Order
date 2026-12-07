@@ -30,9 +30,13 @@ function capitalizeName(name) {
 }
 
 function SmallButton({ onClick, disabled, bg = '#555', color = 'white', variant, children }) {
-  const variantBg = variant === 'minus' ? '#ea580c' : variant === 'plus' ? '#2563eb' : bg;
+  const isVariant = variant === 'minus' || variant === 'plus';
+  const variantColor = variant === 'minus' ? '#ea580c' : variant === 'plus' ? '#2563eb' : null;
+  const btnStyle = isVariant
+    ? { background: 'white', color: variantColor, border: `2px solid ${variantColor}` }
+    : { background: bg, color };
   return (
-    <button className="small-btn" style={{ background: variantBg, color }} onClick={onClick} disabled={disabled}>
+    <button className="small-btn" style={btnStyle} onClick={onClick} disabled={disabled}>
       {children}
     </button>
   );
