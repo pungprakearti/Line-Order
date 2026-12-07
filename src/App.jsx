@@ -21,6 +21,14 @@ function capitalizeName(name) {
   return name.replace(/\b\w/g, c => c.toUpperCase());
 }
 
+function GameButton({ onClick, disabled, bg = '#16a34a', children }) {
+  return (
+    <button className="game-btn" style={{ background: bg }} onClick={onClick} disabled={disabled}>
+      {children}
+    </button>
+  );
+}
+
 function makeId(players) {
   if (players.length === 0) return 1;
   return Math.max(...players.map(p => p.id)) + 1;
@@ -472,9 +480,9 @@ function App() {
           </div>
         )}
 
-        <button className="on-ice-btn" onClick={sendOnIce} disabled={!nextPair}>
+        <GameButton onClick={sendOnIce} disabled={!nextPair}>
           Line Change
-        </button>
+        </GameButton>
 
         {upcoming.length > 1 && (
           <details className="section accordion">
@@ -599,9 +607,9 @@ function App() {
         </details>
 
         <div className="section">
-          <button className="end-game-btn" onClick={endGame}>
+          <GameButton onClick={endGame} bg="#c00">
             End Game
-          </button>
+          </GameButton>
         </div>
 
         <div className="section">
