@@ -34,4 +34,4 @@ React 19 + Vite 8. Single-page app, no routing.
 
 ## Status
 
-v0.0.5. Added player colors, auto-capitalize names, "Order" accordion, renamed button to "Line Change".
+v0.0.25. Modern light mode redesign, spread target, weight-mismatch penalty, upcoming pairings, player colors, auto-capitalize, sorted running totals, GitHub link in header.
