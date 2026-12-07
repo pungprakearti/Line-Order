@@ -58,7 +58,7 @@ export function getNextShift(players, lockedPairs, shiftLog, intensity, shiftCre
     if (gap >= ideal) return 0;
     // Stronger penalty the closer to 0 gap (just played)
     const ratio = gap / ideal;
-    return -0.5 * (1 - ratio);
+    return -0.15 * (1 - ratio);
   }
 
   // Weight-mismatch penalty: penalize pairs where both players are above average weight
@@ -67,7 +67,7 @@ export function getNextShift(players, lockedPairs, shiftLog, intensity, shiftCre
     const w2 = players.find(p => p.id === p2).weight;
     if (w1 > avgWeight && w2 > avgWeight) {
       const excess = ((w1 - avgWeight) + (w2 - avgWeight)) / avgWeight;
-      return -0.4 * excess;
+      return -0.1 * excess;
     }
     return 0;
   }
