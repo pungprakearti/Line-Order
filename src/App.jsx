@@ -21,6 +21,14 @@ function capitalizeName(name) {
   return name.replace(/\b\w/g, c => c.toUpperCase());
 }
 
+function SmallButton({ onClick, disabled, bg = '#555', color = 'white', children }) {
+  return (
+    <button className="small-btn" style={{ background: bg, color }} onClick={onClick} disabled={disabled}>
+      {children}
+    </button>
+  );
+}
+
 function GameButton({ onClick, disabled, bg = '#16a34a', children }) {
   return (
     <button className="game-btn" style={{ background: bg }} onClick={onClick} disabled={disabled}>
@@ -374,10 +382,10 @@ function App() {
                 onChange={e => updatePlayer(p.id, 'name', e.target.value)}
                 onBlur={e => updatePlayer(p.id, 'name', capitalizeName(e.target.value))}
               />
-              <button className="weight-btn" onClick={() => updatePlayer(p.id, 'weight', Math.max(1, p.weight - 1))} disabled={p.weight <= 1}>-</button>
+              <SmallButton onClick={() => updatePlayer(p.id, 'weight', Math.max(1, p.weight - 1))} disabled={p.weight <= 1}>-</SmallButton>
               <span className="weight-display">{p.weight}</span>
-              <button className="weight-btn" onClick={() => updatePlayer(p.id, 'weight', Math.min(10, p.weight + 1))} disabled={p.weight >= 10}>+</button>
-              <button onClick={() => removePlayer(p.id)}>X</button>
+              <SmallButton onClick={() => updatePlayer(p.id, 'weight', Math.min(10, p.weight + 1))} disabled={p.weight >= 10}>+</SmallButton>
+              <SmallButton onClick={() => removePlayer(p.id)} bg="#c00">X</SmallButton>
             </div>
           ))}
           <GameButton onClick={addPlayer} bg="#888">+ Add Player</GameButton>
@@ -398,7 +406,7 @@ function App() {
                   <option key={p.id} value={p.id}>{p.name || `Player ${players.indexOf(p) + 1}`}</option>
                 ))}
               </select>
-              <button onClick={() => removeLockedPair(i)}>X</button>
+              <SmallButton onClick={() => removeLockedPair(i)} bg="#c00">X</SmallButton>
             </div>
           ))}
           <GameButton onClick={addLockedPair} disabled={unusedForLocking().length < 2} bg="#888">+ Add Locked Pair</GameButton>
@@ -448,7 +456,7 @@ function App() {
               <button className="nav-btn" style={{ flex: 1 }} onClick={() => { setSelectedGame(g); setView(VIEWS.GAME_DETAIL); }}>
                 {g.name}{g.opponent ? ` vs ${g.opponent}` : ''}
               </button>
-              <button onClick={() => deleteGame(i)} style={{ fontSize: 14, padding: '4px 8px', color: '#c00' }}>X</button>
+              <SmallButton onClick={() => deleteGame(i)} bg="#c00">X</SmallButton>
             </div>
           ))}
         </div>
@@ -547,9 +555,9 @@ function App() {
                     <td>{counts[p.id] || 0}</td>
                     <td>{totalPlayerShifts > 0 ? ((counts[p.id] || 0) / totalPlayerShifts * 100).toFixed(1) : '0.0'}%</td>
                     <td>
-                      <button onClick={() => toggleSat(p.id)} style={{ fontSize: 14, padding: '4px 8px' }}>
+                      <SmallButton onClick={() => toggleSat(p.id)}>
                         {isSat ? 'Back In' : 'Sit/Swap'}
-                      </button>
+                      </SmallButton>
                     </td>
                   </tr>
                 );
@@ -579,9 +587,9 @@ function App() {
             {players.map(p => (
               <div key={p.id} className="player-row">
                 <span style={{ flex: 1 }}>{p.name || `Player ${players.indexOf(p) + 1}`}</span>
-                <button className="weight-btn" onClick={() => updatePlayer(p.id, 'weight', Math.max(1, p.weight - 1))} disabled={p.weight <= 1}>-</button>
+                <SmallButton onClick={() => updatePlayer(p.id, 'weight', Math.max(1, p.weight - 1))} disabled={p.weight <= 1}>-</SmallButton>
                 <span className="weight-display">{p.weight}</span>
-                <button className="weight-btn" onClick={() => updatePlayer(p.id, 'weight', Math.min(10, p.weight + 1))} disabled={p.weight >= 10}>+</button>
+                <SmallButton onClick={() => updatePlayer(p.id, 'weight', Math.min(10, p.weight + 1))} disabled={p.weight >= 10}>+</SmallButton>
               </div>
             ))}
           </div>
