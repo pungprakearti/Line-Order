@@ -553,7 +553,7 @@ function App() {
           </div>
         </details>
 
-        <div className="section" style={{ marginTop: 12 }}>
+        <div className="section">
           <h2>Running Totals</h2>
           <table>
             <thead>
