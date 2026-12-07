@@ -459,18 +459,20 @@ function App() {
 
         <GameButton onClick={startGame} disabled={players.length < 2}>Start Game</GameButton>
 
-        <div className="section">
-          <h2>Game History</h2>
-          {games.length === 0 && <p>No games yet.</p>}
-          {games.map((g, i) => (
-            <div key={i} style={{ display: 'flex', gap: 4, alignItems: 'center', marginBottom: 8 }}>
-              <GameButton onClick={() => { setSelectedGame(g); setView(VIEWS.GAME_DETAIL); }} bg="#888" style={{ marginBottom: 0, flex: 1 }}>
-                {g.name}{g.opponent ? ` vs ${g.opponent}` : ''}
-              </GameButton>
-              <SmallButton onClick={() => deleteGame(i)} bg="#c00">X</SmallButton>
-            </div>
-          ))}
-        </div>
+        <details className="accordion">
+          <summary><h2>Game History</h2></summary>
+          <div className="accordion-body">
+            {games.length === 0 && <p>No games yet.</p>}
+            {games.map((g, i) => (
+              <div key={i} style={{ display: 'flex', gap: 4, alignItems: 'center', marginBottom: 8 }}>
+                <GameButton onClick={() => { setSelectedGame(g); setView(VIEWS.GAME_DETAIL); }} bg="#888" style={{ marginBottom: 0, flex: 1 }}>
+                  {g.name}{g.opponent ? ` vs ${g.opponent}` : ''}
+                </GameButton>
+                <SmallButton onClick={() => deleteGame(i)} bg="#c00">X</SmallButton>
+              </div>
+            ))}
+          </div>
+        </details>
       </div>
     );
   }
