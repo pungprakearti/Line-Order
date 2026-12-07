@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { version } from '../package.json';
 import { loadRoster, saveRoster, loadGames, saveGame, saveAllGames, generateGameName } from './storage';
 import { getNextShift, getUpcomingShifts } from './rotation';
 
@@ -369,7 +370,7 @@ function App() {
   if (view === VIEWS.ROSTER) {
     return (
       <div>
-        <h1>Line Order</h1>
+        <h1>Line Order <span style={{ fontSize: '0.6em', fontWeight: 400, color: '#9ca3af' }}>v{version}</span></h1>
 
         <div className="section">
           <h2>Roster</h2>
