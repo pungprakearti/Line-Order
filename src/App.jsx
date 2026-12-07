@@ -380,7 +380,7 @@ function App() {
               <button onClick={() => removePlayer(p.id)}>X</button>
             </div>
           ))}
-          <button onClick={addPlayer}>+ Add Player</button>
+          <GameButton onClick={addPlayer} bg="#888">+ Add Player</GameButton>
         </div>
 
         <div className="section">
@@ -401,7 +401,7 @@ function App() {
               <button onClick={() => removeLockedPair(i)}>X</button>
             </div>
           ))}
-          <button onClick={addLockedPair} disabled={unusedForLocking().length < 2}>+ Add Locked Pair</button>
+          <GameButton onClick={addLockedPair} disabled={unusedForLocking().length < 2} bg="#888">+ Add Locked Pair</GameButton>
           {unusedForLocking().length === 1 && (
             <p style={{ color: '#c00', marginTop: 8 }}>
               {playerName(unusedForLocking()[0].id)} is not in a locked pair and won't be scheduled. Add them to a pair or remove a lock to include them.
