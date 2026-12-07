@@ -452,7 +452,7 @@ function App() {
           <h2>Game History</h2>
           {games.length === 0 && <p>No games yet.</p>}
           {games.map((g, i) => (
-            <div key={i} style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+            <div key={i} style={{ display: 'flex', gap: 4, alignItems: 'center', marginBottom: 8 }}>
               <GameButton onClick={() => { setSelectedGame(g); setView(VIEWS.GAME_DETAIL); }} bg="#888" style={{ marginBottom: 0, flex: 1 }}>
                 {g.name}{g.opponent ? ` vs ${g.opponent}` : ''}
               </GameButton>
