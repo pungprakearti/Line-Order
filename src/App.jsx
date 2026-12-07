@@ -218,8 +218,12 @@ function App() {
     setNextPair(pair);
   }
 
+  const lastSendTime = useRef(0);
   function sendOnIce() {
     if (!nextPair) return;
+    const now = Date.now();
+    if (now - lastSendTime.current < 300) return;
+    lastSendTime.current = now;
     const newLog = [...shiftLog, nextPair];
     setShiftLog(newLog);
     const active = activePlayers();
