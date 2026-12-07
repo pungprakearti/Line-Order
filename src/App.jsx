@@ -157,12 +157,14 @@ function App() {
     setPlayers(players.map(p => p.id === id ? { ...p, [field]: value } : p));
   }
 
+  function unusedForLocking() {
+    return players.filter(p => !lockedPairs.some(lp => lp[0] === p.id || lp[1] === p.id));
+  }
+
   function addLockedPair() {
-    if (players.length < 2) return;
-    const available = players.filter(p => !lockedPairs.some(lp => lp[0] === p.id || lp[1] === p.id));
-    const p1 = available[0] || players[0];
-    const p2 = (available[1] || players.find(p => p.id !== p1.id));
-    setLockedPairs([...lockedPairs, [p1.id, p2.id]]);
+    const available = unusedForLocking();
+    if (available.length < 2) return;
+    setLockedPairs([...lockedPairs, [available[0].id, available[1].id]]);
   }
 
   function removeLockedPair(index) {
@@ -399,7 +401,7 @@ function App() {
               <button onClick={() => removeLockedPair(i)}>X</button>
             </div>
           ))}
-          <button onClick={addLockedPair} disabled={players.length < 2}>+ Add Locked Pair</button>
+          <button onClick={addLockedPair} disabled={unusedForLocking().length < 2}>+ Add Locked Pair</button>
         </div>
 
         <div className="section">
