@@ -442,32 +442,34 @@ function App() {
           )}
         </div>
 
-        <div className="section">
-          <h2>Weight Intensity</h2>
-          <p>
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.05"
-              value={intensity}
-              onChange={e => {
-                const val = parseFloat(e.target.value);
-                setIntensity(val);
-                localStorage.setItem('lineorder_intensity', val.toString());
-              }}
-              style={{ width: '100%' }}
-            />
-          </p>
-          <p>
-            {intensity === 0 ? 'Equal ice time' :
-             intensity < 0.3 ? 'Slight weight advantage' :
-             intensity < 0.6 ? 'Moderate weight advantage' :
-             intensity < 0.9 ? 'Strong weight advantage' :
-             'Full weight ratios'}
-            {' '}({Math.round(intensity * 100)}%)
-          </p>
-        </div>
+        <details className="accordion">
+          <summary><h2>Weight Intensity</h2></summary>
+          <div className="accordion-body">
+            <p>
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.25"
+                value={intensity}
+                onChange={e => {
+                  const val = parseFloat(e.target.value);
+                  setIntensity(val);
+                  localStorage.setItem('lineorder_intensity', val.toString());
+                }}
+                style={{ width: '100%' }}
+              />
+            </p>
+            <p>
+              {intensity === 0 ? 'Equal ice time' :
+               intensity <= 0.25 ? 'Slight weight advantage' :
+               intensity <= 0.5 ? 'Moderate weight advantage' :
+               intensity <= 0.75 ? 'Strong weight advantage' :
+               'Full weight ratios'}
+              {' '}({Math.round(intensity * 100)}%)
+            </p>
+          </div>
+        </details>
 
         <GameButton onClick={startGame} disabled={players.length < 2}>Start Game</GameButton>
 
@@ -628,7 +630,7 @@ function App() {
                 type="range"
                 min="0"
                 max="1"
-                step="0.05"
+                step="0.25"
                 value={intensity}
                 onChange={e => {
                   const val = parseFloat(e.target.value);
@@ -640,9 +642,9 @@ function App() {
             </p>
             <p>
               {intensity === 0 ? 'Equal ice time' :
-               intensity < 0.3 ? 'Slight weight advantage' :
-               intensity < 0.6 ? 'Moderate weight advantage' :
-               intensity < 0.9 ? 'Strong weight advantage' :
+               intensity <= 0.25 ? 'Slight weight advantage' :
+               intensity <= 0.5 ? 'Moderate weight advantage' :
+               intensity <= 0.75 ? 'Strong weight advantage' :
                'Full weight ratios'}
               {' '}({Math.round(intensity * 100)}%)
             </p>
