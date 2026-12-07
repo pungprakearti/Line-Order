@@ -453,9 +453,9 @@ function App() {
           {games.length === 0 && <p>No games yet.</p>}
           {games.map((g, i) => (
             <div key={i} style={{ marginBottom: 4, display: 'flex', gap: 4, alignItems: 'center' }}>
-              <button className="nav-btn" style={{ flex: 1 }} onClick={() => { setSelectedGame(g); setView(VIEWS.GAME_DETAIL); }}>
+              <GameButton onClick={() => { setSelectedGame(g); setView(VIEWS.GAME_DETAIL); }} bg="#888">
                 {g.name}{g.opponent ? ` vs ${g.opponent}` : ''}
-              </button>
+              </GameButton>
               <SmallButton onClick={() => deleteGame(i)} bg="#c00">X</SmallButton>
             </div>
           ))}
