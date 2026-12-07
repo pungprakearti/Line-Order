@@ -506,7 +506,7 @@ function App() {
         )}
 
         {!nextPair && activePlayers().length < 2 && (
-          <div className="current-pair" style={{ background: '#fdd' }}>
+          <div className="current-pair" style={{ background: '#fef2f2', borderColor: '#fecaca' }}>
             Not enough active players - unsit someone to continue
           </div>
         )}
