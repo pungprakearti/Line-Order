@@ -29,9 +29,10 @@ function capitalizeName(name) {
   return name.replace(/\b\w/g, c => c.toUpperCase());
 }
 
-function SmallButton({ onClick, disabled, bg = '#555', color = 'white', children }) {
+function SmallButton({ onClick, disabled, bg = '#555', color = 'white', variant, children }) {
+  const variantBg = variant === 'minus' ? '#b91c1c' : variant === 'plus' ? '#16a34a' : bg;
   return (
-    <button className="small-btn" style={{ background: bg, color }} onClick={onClick} disabled={disabled}>
+    <button className="small-btn" style={{ background: variantBg, color }} onClick={onClick} disabled={disabled}>
       {children}
     </button>
   );
@@ -390,9 +391,9 @@ function App() {
                 onChange={e => updatePlayer(p.id, 'name', e.target.value)}
                 onBlur={e => updatePlayer(p.id, 'name', capitalizeName(e.target.value))}
               />
-              <SmallButton onClick={() => updatePlayer(p.id, 'weight', Math.max(1, p.weight - 1))} disabled={p.weight <= 1}>-</SmallButton>
+              <SmallButton variant="minus" onClick={() => updatePlayer(p.id, 'weight', Math.max(1, p.weight - 1))} disabled={p.weight <= 1}>-</SmallButton>
               <span className="weight-display" style={{ color: weightColor(p.weight) }}>{p.weight}</span>
-              <SmallButton onClick={() => updatePlayer(p.id, 'weight', Math.min(10, p.weight + 1))} disabled={p.weight >= 10}>+</SmallButton>
+              <SmallButton variant="plus" onClick={() => updatePlayer(p.id, 'weight', Math.min(10, p.weight + 1))} disabled={p.weight >= 10}>+</SmallButton>
               <SmallButton onClick={() => removePlayer(p.id)} bg="#c00">X</SmallButton>
             </div>
           ))}
@@ -595,9 +596,9 @@ function App() {
             {players.map(p => (
               <div key={p.id} className="player-row">
                 <span style={{ flex: 1, color: playerColor(p.id), fontWeight: 'bold', fontSize: 16 }}>{p.name || `Player ${players.indexOf(p) + 1}`}</span>
-                <SmallButton onClick={() => updatePlayer(p.id, 'weight', Math.max(1, p.weight - 1))} disabled={p.weight <= 1}>-</SmallButton>
+                <SmallButton variant="minus" onClick={() => updatePlayer(p.id, 'weight', Math.max(1, p.weight - 1))} disabled={p.weight <= 1}>-</SmallButton>
                 <span className="weight-display" style={{ color: weightColor(p.weight) }}>{p.weight}</span>
-                <SmallButton onClick={() => updatePlayer(p.id, 'weight', Math.min(10, p.weight + 1))} disabled={p.weight >= 10}>+</SmallButton>
+                <SmallButton variant="plus" onClick={() => updatePlayer(p.id, 'weight', Math.min(10, p.weight + 1))} disabled={p.weight >= 10}>+</SmallButton>
               </div>
             ))}
           </div>
