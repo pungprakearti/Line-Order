@@ -208,9 +208,10 @@ function App() {
       }
     }
     const totalShifts = finalLog.filter(e => !e.type).length;
+    const totalPShifts = finalLog.filter(e => !e.type).reduce((sum, pair) => sum + pair.length, 0);
     for (const id in stats) {
-      stats[id].percentage = totalShifts > 0
-        ? ((stats[id].shifts / totalShifts) * 100).toFixed(1)
+      stats[id].percentage = totalPShifts > 0
+        ? ((stats[id].shifts / totalPShifts) * 100).toFixed(1)
         : '0.0';
     }
 
@@ -439,7 +440,7 @@ function App() {
 
   if (view === VIEWS.GAME) {
     const counts = getShiftCounts();
-    const totalPlayed = shiftOnlyLog().length;
+    const totalPlayerShifts = shiftOnlyLog().reduce((sum, pair) => sum + pair.length, 0);
     const active = activePlayers();
     const upcoming = active.length >= 2
       ? getUpcomingShifts(active, lockedPairs, shiftLog, intensity, shiftCredit, 5)
@@ -526,7 +527,7 @@ function App() {
                   <tr key={p.id} style={isSat ? { opacity: 0.4, textDecoration: 'line-through' } : {}}>
                     <td><span style={{ color: playerColor(p.id), fontWeight: 'bold' }}>{p.name || `Player ${players.indexOf(p) + 1}`}</span>{isSat ? ' (SAT)' : ''}</td>
                     <td>{counts[p.id] || 0}</td>
-                    <td>{totalPlayed > 0 ? ((counts[p.id] || 0) / totalPlayed * 100).toFixed(1) : '0.0'}%</td>
+                    <td>{totalPlayerShifts > 0 ? ((counts[p.id] || 0) / totalPlayerShifts * 100).toFixed(1) : '0.0'}%</td>
                     <td>
                       <button onClick={() => toggleSat(p.id)} style={{ fontSize: 14, padding: '4px 8px' }}>
                         {isSat ? 'Back In' : 'Sit/Swap'}
