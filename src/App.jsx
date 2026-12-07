@@ -501,7 +501,7 @@ function App() {
 
         {nextPair && (
           <div className="current-pair">
-            Next up: {coloredName(nextPair[0])}{nextPair.length > 1 ? <> &amp; {coloredName(nextPair[1])}</> : ' (solo)'}
+            Next up: {coloredName(nextPair[0])}{nextPair.length > 1 ? <> &amp;&nbsp;{coloredName(nextPair[1])}</> : ' (solo)'}
           </div>
         )}
 
