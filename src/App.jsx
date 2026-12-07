@@ -642,7 +642,7 @@ function App() {
               shiftNum++;
               return (
                 <div key={i}>
-                  #{shiftNum}: {coloredName(entry[0])}{entry.length > 1 ? <> &amp; {coloredName(entry[1])}</> : ' (solo)'}
+                  {shiftNum}. {coloredName(entry[0])}{entry.length > 1 ? <> &amp; {coloredName(entry[1])}</> : ' (solo)'}
                 </div>
               );
             });
@@ -722,7 +722,7 @@ function App() {
             shiftNum++;
             return (
               <div key={i}>
-                #{shiftNum}: {g.stats[entry[0]]?.name || entry[0]}{entry.length > 1 ? ` & ${g.stats[entry[1]]?.name || entry[1]}` : ' (solo)'}
+                {shiftNum}. {g.stats[entry[0]]?.name || entry[0]}{entry.length > 1 ? ` & ${g.stats[entry[1]]?.name || entry[1]}` : ' (solo)'}
               </div>
             );
           });
