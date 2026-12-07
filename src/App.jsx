@@ -159,7 +159,10 @@ function App() {
 
   function addLockedPair() {
     if (players.length < 2) return;
-    setLockedPairs([...lockedPairs, [players[0].id, players[1].id]]);
+    const available = players.filter(p => !lockedPairs.some(lp => lp[0] === p.id || lp[1] === p.id));
+    const p1 = available[0] || players[0];
+    const p2 = (available[1] || players.find(p => p.id !== p1.id));
+    setLockedPairs([...lockedPairs, [p1.id, p2.id]]);
   }
 
   function removeLockedPair(index) {
@@ -383,13 +386,13 @@ function App() {
           {lockedPairs.map((lp, i) => (
             <div key={i} className="lock-row">
               <select value={lp[0]} onChange={e => updateLockedPair(i, 0, e.target.value)}>
-                {players.map(p => (
+                {players.filter(p => p.id !== lp[1]).map(p => (
                   <option key={p.id} value={p.id}>{p.name || `Player ${players.indexOf(p) + 1}`}</option>
                 ))}
               </select>
               <span>+</span>
               <select value={lp[1]} onChange={e => updateLockedPair(i, 1, e.target.value)}>
-                {players.map(p => (
+                {players.filter(p => p.id !== lp[0]).map(p => (
                   <option key={p.id} value={p.id}>{p.name || `Player ${players.indexOf(p) + 1}`}</option>
                 ))}
               </select>
