@@ -4,6 +4,23 @@ import { getNextShift, getUpcomingShifts } from './rotation';
 
 const VIEWS = { ROSTER: 'roster', GAME: 'game', GAME_DETAIL: 'game_detail' };
 
+const PLAYER_COLORS = [
+  '#2563eb', // blue
+  '#dc2626', // red
+  '#059669', // green
+  '#7c3aed', // purple
+  '#0891b2', // teal
+  '#ea580c', // orange
+  '#92400e', // brown
+  '#be185d', // dark pink
+  '#4338ca', // indigo
+  '#b91c1c', // dark red
+];
+
+function capitalizeName(name) {
+  return name.replace(/\b\w/g, c => c.toUpperCase());
+}
+
 function makeId(players) {
   if (players.length === 0) return 1;
   return Math.max(...players.map(p => p.id)) + 1;
@@ -215,7 +232,7 @@ function App() {
   function addPlayerMidGame() {
     if (!newPlayerName.trim()) return;
     const id = makeId(players);
-    const newPlayer = { id, name: newPlayerName.trim(), weight: 1 };
+    const newPlayer = { id, name: capitalizeName(newPlayerName.trim()), weight: 1 };
     const updatedPlayers = [...players, newPlayer];
     setPlayers(updatedPlayers);
     setNewPlayerName('');
@@ -306,6 +323,14 @@ function App() {
     return p.name || `Player ${players.indexOf(p) + 1}`;
   }
 
+  function playerColor(id) {
+    return PLAYER_COLORS[id % PLAYER_COLORS.length];
+  }
+
+  function coloredName(id) {
+    return <span style={{ color: playerColor(id), fontWeight: 'bold' }}>{playerName(id)}</span>;
+  }
+
   if (view === VIEWS.ROSTER) {
     return (
       <div>
@@ -333,6 +358,7 @@ function App() {
                 placeholder="Name"
                 value={p.name}
                 onChange={e => updatePlayer(p.id, 'name', e.target.value)}
+                onBlur={e => updatePlayer(p.id, 'name', capitalizeName(e.target.value))}
               />
               <button className="weight-btn" onClick={() => updatePlayer(p.id, 'weight', Math.max(1, p.weight - 1))} disabled={p.weight <= 1}>-</button>
               <span className="weight-display">{p.weight}</span>
@@ -416,7 +442,7 @@ function App() {
     const totalPlayed = shiftOnlyLog().length;
     const active = activePlayers();
     const upcoming = active.length >= 2
-      ? getUpcomingShifts(active, lockedPairs, shiftLog, intensity, shiftCredit, 3)
+      ? getUpcomingShifts(active, lockedPairs, shiftLog, intensity, shiftCredit, 5)
       : [];
 
     return (
@@ -435,7 +461,7 @@ function App() {
 
         {nextPair && (
           <div className="current-pair">
-            Next up: {playerName(nextPair[0])}{nextPair.length > 1 ? ` & ${playerName(nextPair[1])}` : ' (solo)'}
+            Next up: {coloredName(nextPair[0])}{nextPair.length > 1 ? <> &amp; {coloredName(nextPair[1])}</> : ' (solo)'}
           </div>
         )}
 
@@ -446,18 +472,21 @@ function App() {
         )}
 
         <button className="on-ice-btn" onClick={sendOnIce} disabled={!nextPair}>
-          On Ice
+          Line Change
         </button>
 
         {upcoming.length > 1 && (
-          <div className="upcoming-list">
-            {upcoming.slice(1).map((pair, i) => (
-              <div key={i} className="upcoming-item">
-                <span className="upcoming-label">{i === 0 ? 'On deck' : 'In the hole'}</span>
-                <span>{playerName(pair[0])}{pair.length > 1 ? ` & ${playerName(pair[1])}` : ' (solo)'}</span>
-              </div>
-            ))}
-          </div>
+          <details className="section accordion">
+            <summary><h2>Order</h2></summary>
+            <div className="accordion-body">
+              {upcoming.slice(1).map((pair, i) => (
+                <div key={i} className="upcoming-item">
+                  <span className="upcoming-number">{i + 2}.</span>
+                  <span>{coloredName(pair[0])}{pair.length > 1 ? <> &amp; {coloredName(pair[1])}</> : ' (solo)'}</span>
+                </div>
+              ))}
+            </div>
+          </details>
         )}
 
         <details className="section accordion">
@@ -495,7 +524,7 @@ function App() {
                 const isSat = satPlayers.has(p.id);
                 return (
                   <tr key={p.id} style={isSat ? { opacity: 0.4, textDecoration: 'line-through' } : {}}>
-                    <td>{p.name || `Player ${players.indexOf(p) + 1}`}{isSat ? ' (SAT)' : ''}</td>
+                    <td><span style={{ color: playerColor(p.id), fontWeight: 'bold' }}>{p.name || `Player ${players.indexOf(p) + 1}`}</span>{isSat ? ' (SAT)' : ''}</td>
                     <td>{counts[p.id] || 0}</td>
                     <td>{totalPlayed > 0 ? ((counts[p.id] || 0) / totalPlayed * 100).toFixed(1) : '0.0'}%</td>
                     <td>
@@ -604,7 +633,7 @@ function App() {
               shiftNum++;
               return (
                 <div key={i}>
-                  #{shiftNum}: {playerName(entry[0])}{entry.length > 1 ? ` & ${playerName(entry[1])}` : ' (solo)'}
+                  #{shiftNum}: {coloredName(entry[0])}{entry.length > 1 ? <> &amp; {coloredName(entry[1])}</> : ' (solo)'}
                 </div>
               );
             });

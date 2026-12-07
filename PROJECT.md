@@ -34,4 +34,4 @@ React 19 + Vite 8. Single-page app, no routing.
 
 ## Status
 
-v0.0.4. Spread target, weight-mismatch penalty, and upcoming pairings preview added.
+v0.0.5. Added player colors, auto-capitalize names, "Order" accordion, renamed button to "Line Change".
