@@ -637,11 +637,9 @@ function App() {
           </div>
         </details>
 
-        <div className="section">
-          <GameButton onClick={endGame} bg="#c00">
-            End Game
-          </GameButton>
-        </div>
+        <GameButton onClick={endGame} bg="#c00">
+          End Game
+        </GameButton>
 
         <div className="section">
           <h2>Shift Log</h2>
