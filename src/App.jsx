@@ -29,9 +29,9 @@ function SmallButton({ onClick, disabled, bg = '#555', color = 'white', children
   );
 }
 
-function GameButton({ onClick, disabled, bg = '#16a34a', children }) {
+function GameButton({ onClick, disabled, bg = '#16a34a', style, children }) {
   return (
-    <button className="game-btn" style={{ background: bg }} onClick={onClick} disabled={disabled}>
+    <button className="game-btn" style={{ background: bg, ...style }} onClick={onClick} disabled={disabled}>
       {children}
     </button>
   );
@@ -452,8 +452,8 @@ function App() {
           <h2>Game History</h2>
           {games.length === 0 && <p>No games yet.</p>}
           {games.map((g, i) => (
-            <div key={i} style={{ marginBottom: 4, display: 'flex', gap: 4, alignItems: 'stretch' }}>
-              <GameButton onClick={() => { setSelectedGame(g); setView(VIEWS.GAME_DETAIL); }} bg="#888">
+            <div key={i} style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+              <GameButton onClick={() => { setSelectedGame(g); setView(VIEWS.GAME_DETAIL); }} bg="#888" style={{ marginBottom: 0, flex: 1 }}>
                 {g.name}{g.opponent ? ` vs ${g.opponent}` : ''}
               </GameButton>
               <SmallButton onClick={() => deleteGame(i)} bg="#c00">X</SmallButton>
