@@ -43,6 +43,45 @@ function SmallButton({ onClick, disabled, bg = '#555', color = 'white', variant,
   );
 }
 
+const INTENSITY_NOTCHES = [
+  { value: 0, label: 'Equal' },
+  { value: 0.3, label: 'Slight' },
+  { value: 0.5, label: 'Moderate' },
+  { value: 0.7, label: 'Strong' },
+  { value: 1, label: 'Full' },
+];
+
+function IntensitySlider({ intensity, onChange }) {
+  return (
+    <div>
+      <input
+        type="range"
+        min="0"
+        max="1"
+        step="0.05"
+        value={intensity}
+        onChange={e => onChange(parseFloat(e.target.value))}
+        style={{ width: '100%' }}
+      />
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
+        {INTENSITY_NOTCHES.map(n => (
+          <div key={n.value} style={{ textAlign: 'center', flex: '0 0 auto' }}>
+            <div style={{
+              width: 6, height: 6, borderRadius: '50%',
+              background: Math.abs(intensity - n.value) < 0.025 ? '#6366f1' : '#d1d5db',
+              margin: '0 auto 4px',
+            }} />
+            <span style={{
+              fontSize: 11, color: Math.abs(intensity - n.value) < 0.025 ? '#6366f1' : '#9ca3af',
+              fontWeight: Math.abs(intensity - n.value) < 0.025 ? 600 : 400,
+            }}>{n.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function GameButton({ onClick, disabled, bg = '#16a34a', style, children }) {
   return (
     <button className="game-btn" style={{ background: bg, ...style }} onClick={onClick} disabled={disabled}>
@@ -440,29 +479,10 @@ function App() {
 
         <div className="section">
           <h2>Weight Intensity</h2>
-          <p>
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.05"
-              value={intensity}
-              onChange={e => {
-                const val = parseFloat(e.target.value);
-                setIntensity(val);
-                localStorage.setItem('lineorder_intensity', val.toString());
-              }}
-              style={{ width: '100%' }}
-            />
-          </p>
-          <p>
-            {intensity === 0 ? 'Equal ice time' :
-             intensity < 0.3 ? 'Slight weight advantage' :
-             intensity < 0.6 ? 'Moderate weight advantage' :
-             intensity < 0.9 ? 'Strong weight advantage' :
-             'Full weight ratios'}
-            {' '}({Math.round(intensity * 100)}%)
-          </p>
+          <IntensitySlider intensity={intensity} onChange={val => {
+            setIntensity(val);
+            localStorage.setItem('lineorder_intensity', val.toString());
+          }} />
         </div>
 
         <GameButton onClick={startGame} disabled={players.length < 2}>Start Game</GameButton>
@@ -619,29 +639,10 @@ function App() {
         <details className="section accordion">
           <summary><h2>Weight Intensity</h2></summary>
           <div className="accordion-body">
-            <p>
-              <input
-                type="range"
-                min="0"
-                max="1"
-                step="0.05"
-                value={intensity}
-                onChange={e => {
-                  const val = parseFloat(e.target.value);
-                  setIntensity(val);
-                  localStorage.setItem('lineorder_intensity', val.toString());
-                }}
-                style={{ width: '100%' }}
-              />
-            </p>
-            <p>
-              {intensity === 0 ? 'Equal ice time' :
-               intensity < 0.3 ? 'Slight weight advantage' :
-               intensity < 0.6 ? 'Moderate weight advantage' :
-               intensity < 0.9 ? 'Strong weight advantage' :
-               'Full weight ratios'}
-              {' '}({Math.round(intensity * 100)}%)
-            </p>
+            <IntensitySlider intensity={intensity} onChange={val => {
+              setIntensity(val);
+              localStorage.setItem('lineorder_intensity', val.toString());
+            }} />
           </div>
         </details>
 
