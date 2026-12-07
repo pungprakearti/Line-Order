@@ -17,6 +17,14 @@ const PLAYER_COLORS = [
   '#b91c1c', // dark red
 ];
 
+function weightColor(weight) {
+  if (weight <= 1) return '#333';
+  if (weight <= 2) return '#b91c1c';
+  if (weight <= 3) return '#dc2626';
+  if (weight <= 4) return '#ef4444';
+  return '#f87171';
+}
+
 function capitalizeName(name) {
   return name.replace(/\b\w/g, c => c.toUpperCase());
 }
@@ -383,7 +391,7 @@ function App() {
                 onBlur={e => updatePlayer(p.id, 'name', capitalizeName(e.target.value))}
               />
               <SmallButton onClick={() => updatePlayer(p.id, 'weight', Math.max(1, p.weight - 1))} disabled={p.weight <= 1}>-</SmallButton>
-              <span className="weight-display">{p.weight}</span>
+              <span className="weight-display" style={{ color: weightColor(p.weight) }}>{p.weight}</span>
               <SmallButton onClick={() => updatePlayer(p.id, 'weight', Math.min(10, p.weight + 1))} disabled={p.weight >= 10}>+</SmallButton>
               <SmallButton onClick={() => removePlayer(p.id)} bg="#c00">X</SmallButton>
             </div>
@@ -586,9 +594,9 @@ function App() {
           <div className="accordion-body">
             {players.map(p => (
               <div key={p.id} className="player-row">
-                <span style={{ flex: 1 }}>{p.name || `Player ${players.indexOf(p) + 1}`}</span>
+                <span style={{ flex: 1, color: playerColor(p.id), fontWeight: 'bold', fontSize: 16 }}>{p.name || `Player ${players.indexOf(p) + 1}`}</span>
                 <SmallButton onClick={() => updatePlayer(p.id, 'weight', Math.max(1, p.weight - 1))} disabled={p.weight <= 1}>-</SmallButton>
-                <span className="weight-display">{p.weight}</span>
+                <span className="weight-display" style={{ color: weightColor(p.weight) }}>{p.weight}</span>
                 <SmallButton onClick={() => updatePlayer(p.id, 'weight', Math.min(10, p.weight + 1))} disabled={p.weight >= 10}>+</SmallButton>
               </div>
             ))}
