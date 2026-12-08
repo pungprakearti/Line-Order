@@ -727,7 +727,7 @@ function App() {
             <tr><th>Player</th><th>Shifts</th><th>%</th></tr>
           </thead>
           <tbody>
-            {Object.entries(g.stats).map(([id, s]) => (
+            {Object.entries(g.stats).sort((a, b) => b[1].shifts - a[1].shifts).map(([id, s]) => (
               <tr key={id}>
                 <td>{s.name || `Player ${id}`}</td>
                 <td>{s.shifts}</td>
